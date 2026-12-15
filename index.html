@@ -3,8 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cardápio</title>
-<meta name="description" content="Veja o cardápio e faça seu pedido direto pelo WhatsApp.">
+<title>Cardápio do almoço</title>
+<meta name="description" content="Cardápio do almoço de hoje. Escolha seu prato e peça direto pelo WhatsApp.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://images.unsplash.com https://txwdnzwedtmgbrkkllwz.supabase.co; connect-src 'self' https://txwdnzwedtmgbrkkllwz.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta property="og:title" content="Cardápio do almoço">
+<meta property="og:description" content="Cardápio do almoço de hoje. Escolha seu prato e peça direto pelo WhatsApp.">
+<meta property="og:type" content="website">
 <meta name="theme-color" content="#7a1f1f">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,6 +26,7 @@
     <p class="topo-sobre">Cardápio</p>
     <h1 id="nome">Sabor da Casa</h1>
     <p class="topo-sub" id="subtitulo"></p>
+    <p class="topo-hoje" id="hoje"></p>
     <p class="topo-info"><span id="horario"></span></p>
   </div>
 </header>
@@ -33,6 +38,8 @@
     <li><b>3</b><span>Envie o pedido pelo WhatsApp</span></li>
   </ol>
 </section>
+
+<div class="acompanha-wrap"><p class="acompanha" id="acompanha"></p></div>
 
 <nav class="abas" id="abas" aria-label="Categorias"></nav>
 

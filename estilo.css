@@ -5,7 +5,7 @@
   --tit:'Playfair Display',Georgia,serif; --txt:'Lato',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:70px}
+html{scroll-padding-top:70px}
 body{margin:0;background:var(--papel);color:var(--tinta);font:17px/1.5 var(--txt);-webkit-font-smoothing:antialiased}
 img{display:block;max-width:100%}
 button{font:inherit;cursor:pointer}
@@ -32,7 +32,7 @@ button{font:inherit;cursor:pointer}
 .como em{font-style:normal;font-weight:900;color:var(--zap2)}
 
 /* abas */
-.abas{position:sticky;top:0;z-index:20;background:rgba(251,245,233,.96);backdrop-filter:blur(6px);
+.abas{overflow-anchor:none;position:sticky;top:0;z-index:20;background:rgba(251,245,233,.96);backdrop-filter:blur(6px);
   border-bottom:1px solid var(--linha);display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none;
   justify-content:safe center}
 .abas::-webkit-scrollbar{display:none}
@@ -109,3 +109,7 @@ button{font:inherit;cursor:pointer}
 @media(min-width:700px){.folha{bottom:auto;top:50%;transform:translateY(-50%);border-radius:22px;max-height:88vh}@keyframes sobe{from{opacity:.3}}}
 @media(max-width:380px){.prato{grid-template-columns:96px 1fr}.prato-foto,.prato-sem{width:96px;height:96px}.como li{font-size:13.5px}}
 .barra.escondida{visibility:hidden}
+.topo-hoje{margin:12px 0 0;font-weight:700;color:#e9cf98;font-size:15px}
+.acompanha{max-width:948px;margin:14px auto 0;padding:12px 16px;background:#fff7e3;border:1.5px dashed var(--ouro);border-radius:14px;text-align:center;font-size:15.5px;line-height:1.4}
+.acompanha b{color:var(--vinho)}
+.acompanha-wrap{padding:0 16px}

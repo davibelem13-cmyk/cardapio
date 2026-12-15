@@ -33,6 +33,10 @@
   $('#nome').textContent = C.nome || 'Cardápio';
   $('#subtitulo').textContent = C.subtitulo || '';
   $('#horario').textContent = C.horario || '';
+  var hoje = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('#hoje').textContent = 'Cardápio de hoje · ' + hoje.charAt(0).toUpperCase() + hoje.slice(1);
+  if (C.acompanha) $('#acompanha').innerHTML = '<b>Todo prato do almoço acompanha:</b> ' + esc(C.acompanha);
+  else $('#acompanha').hidden = true;
   if (!C.horario) $('#horario').hidden = true;
   $('#rodape-nome').textContent = C.nome || '';
   $('#rodape-end').textContent = C.endereco || '';
@@ -85,6 +89,16 @@
     }).join('');
     observarAbas();
   }
+
+  // toque na aba: rola suave até a seção, descontando a faixa fixa das abas
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('.abas a'); if (!a) return;
+    var alvo = document.getElementById(a.getAttribute('href').slice(1)); if (!alvo) return;
+    e.preventDefault();
+    var y = alvo.getBoundingClientRect().top + window.pageYOffset - $('#abas').offsetHeight - 4;
+    var reduzir = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: y, behavior: reduzir ? 'auto' : 'smooth' });
+  });
 
   function cartao(c) {
     var f = urlSegura(foto(c.foto_url, 300));
@@ -223,7 +237,8 @@
         document.querySelectorAll('.abas a').forEach(function (a) {
           var on = a.getAttribute('href') === '#' + en.target.id;
           a.classList.toggle('ativa', on);
-          if (on) a.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+          // centraliza a aba só na faixa das abas (scrollIntoView puxava a página inteira)
+          if (on) { var nav = a.parentNode; nav.scrollTo({ left: a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' }); }
         });
       });
     }, { rootMargin: '-80px 0px -70% 0px' });
