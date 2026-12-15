@@ -1,0 +1,111 @@
+:root{
+  --papel:#fbf5e9; --papel2:#f3e8d2; --vinho:#7a1f1f; --vinho2:#5c1414;
+  --tinta:#2b1d14; --suave:#6e5d4e; --linha:#e3d3b4; --ouro:#b8893a;
+  --zap:#1f9d55; --zap2:#178246;
+  --tit:'Playfair Display',Georgia,serif; --txt:'Lato',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--papel);color:var(--tinta);font:17px/1.5 var(--txt);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
+
+/* topo */
+.topo{background:var(--vinho);color:#f6ead0;text-align:center;padding:38px 20px 34px;position:relative;
+  background-image:radial-gradient(circle at 20% 10%,rgba(255,255,255,.08),transparent 45%),radial-gradient(circle at 80% 90%,rgba(0,0,0,.18),transparent 50%)}
+.topo::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;
+  background:radial-gradient(circle at 10px 0,var(--vinho) 10px,transparent 10.5px) 0 0/20px 10px repeat-x}
+.selo{width:62px;height:62px;margin:0 auto 6px;color:#e9cf98}
+.selo svg{width:100%;height:100%}
+.topo-sobre{margin:0;font:700 13px/1 var(--txt);letter-spacing:.35em;text-transform:uppercase;color:#e9cf98}
+.topo h1{margin:8px 0 4px;font:800 clamp(36px,8vw,56px)/1.05 var(--tit);letter-spacing:.01em}
+.topo-sub{margin:0;font-style:italic;font-size:18px;opacity:.92}
+.topo-info{margin:14px 0 0;font-size:15px}
+.topo-info span{display:inline-block;border:1px solid rgba(233,207,152,.55);border-radius:99px;padding:5px 14px}
+
+/* como pedir */
+.como{max-width:880px;margin:26px auto 4px;padding:0 16px}
+.como ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.como li{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:12px 10px;text-align:center;font-size:15px;line-height:1.3}
+.como b{display:flex;align-items:center;justify-content:center;width:30px;height:30px;margin:0 auto 6px;border-radius:50%;background:var(--vinho);color:#fff;font-size:15px}
+.como em{font-style:normal;font-weight:900;color:var(--zap2)}
+
+/* abas */
+.abas{position:sticky;top:0;z-index:20;background:rgba(251,245,233,.96);backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--linha);display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none;
+  justify-content:safe center}
+.abas::-webkit-scrollbar{display:none}
+.abas a{flex:none;text-decoration:none;color:var(--vinho);border:1.5px solid var(--vinho);border-radius:99px;padding:7px 16px;font-weight:700;font-size:15px;white-space:nowrap}
+.abas a.ativa{background:var(--vinho);color:#fff}
+
+/* cardápio */
+.cardapio{max-width:980px;margin:0 auto;padding:8px 16px 140px}
+.carregando,.vazio{text-align:center;color:var(--suave);padding:40px 0}
+.cat{padding-top:22px}
+.cat h2{display:flex;align-items:center;gap:14px;margin:6px 0 16px;font:700 28px/1.2 var(--tit);color:var(--vinho);text-align:center}
+.cat h2::before,.cat h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--ouro),transparent)}
+.lista{display:grid;grid-template-columns:1fr;gap:14px;margin:0;padding:0;list-style:none}
+@media(min-width:760px){.lista{grid-template-columns:1fr 1fr}}
+.prato{display:grid;grid-template-columns:118px 1fr;gap:14px;background:#fff;border:1px solid var(--linha);border-radius:16px;padding:10px;box-shadow:0 2px 0 var(--papel2)}
+.prato-foto{width:118px;height:118px;border-radius:12px;object-fit:cover;background:var(--papel2)}
+.prato-sem{width:118px;height:118px;border-radius:12px;background:var(--papel2);display:flex;align-items:center;justify-content:center;color:var(--ouro)}
+.prato-sem svg{width:46px;height:46px}
+.prato-info{display:flex;flex-direction:column;min-width:0}
+.prato h3{margin:2px 0 2px;font:700 19px/1.25 var(--tit)}
+.prato p{margin:0;color:var(--suave);font-size:14.5px;line-height:1.35}
+.prato-pe{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px}
+.preco{font-weight:900;font-size:18px;color:var(--vinho)}
+.add{border:0;background:var(--zap);color:#fff;border-radius:99px;padding:9px 18px;font-weight:900;font-size:15px}
+.add:active{transform:scale(.96)}
+.qtd{display:flex;align-items:center;gap:4px;background:var(--papel);border:1.5px solid var(--zap);border-radius:99px;padding:2px}
+.qtd button{width:34px;height:34px;border:0;border-radius:50%;background:var(--zap);color:#fff;font-weight:900;font-size:20px;line-height:1}
+.qtd span{min-width:24px;text-align:center;font-weight:900}
+
+/* rodapé */
+.rodape{text-align:center;color:var(--suave);padding:30px 16px 120px;border-top:1px solid var(--linha);font-size:15px}
+.rodape p{margin:4px 0}
+.rodape-nome{font:700 22px var(--tit);color:var(--vinho)}
+.rodape-dono{display:inline-block;margin-top:14px;color:var(--suave);font-size:13px}
+
+/* barra do pedido */
+.barra{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));z-index:30;
+  width:min(560px,calc(100% - 24px));display:flex;align-items:center;gap:12px;border:0;border-radius:16px;
+  background:var(--zap);color:#fff;padding:14px 18px;font-weight:900;font-size:17px;box-shadow:0 10px 30px rgba(31,157,85,.35)}
+.barra-qtd{background:#fff;color:var(--zap2);border-radius:99px;min-width:30px;height:30px;display:flex;align-items:center;justify-content:center;padding:0 8px}
+.barra-txt{flex:1;text-align:left}
+.barra.pulo{animation:pulo .35s}
+@keyframes pulo{50%{transform:translateX(-50%) scale(1.04)}}
+
+/* folha do pedido */
+.fundo{position:fixed;inset:0;background:rgba(30,15,10,.5);z-index:40}
+.folha{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:92vh;overflow:auto;background:var(--papel);
+  border-radius:22px 22px 0 0;padding:16px 18px calc(22px + env(safe-area-inset-bottom));width:min(620px,100%);margin:0 auto;
+  animation:sobe .25s ease-out}
+@keyframes sobe{from{transform:translateY(40px);opacity:.4}}
+.folha-cab{display:flex;align-items:center;justify-content:space-between}
+.folha h2{margin:0;font:700 26px var(--tit);color:var(--vinho)}
+.fechar{border:0;background:var(--papel2);width:40px;height:40px;border-radius:50%;font-size:18px}
+.itens{list-style:none;margin:12px 0;padding:0}
+.itens li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--linha)}
+.itens img,.itens .mini-sem{width:48px;height:48px;border-radius:10px;object-fit:cover;background:var(--papel2);flex:none}
+.itens .nm{flex:1;min-width:0;font-weight:700;line-height:1.25}
+.itens .nm small{display:block;font-weight:400;color:var(--suave)}
+.total{text-align:right;font-size:19px;margin:6px 0 10px}
+.total b{color:var(--vinho)}
+.form{display:grid;gap:12px}
+.form label{display:grid;gap:4px;font-weight:700;font-size:15px}
+.form input:not([type=radio]),.form textarea{font:inherit;font-weight:400;border:1.5px solid var(--linha);border-radius:12px;padding:11px 12px;background:#fff;color:var(--tinta);width:100%}
+.form input:focus,.form textarea:focus{outline:2px solid var(--ouro);border-color:transparent}
+.form fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.form legend{font-weight:700;font-size:15px;margin-bottom:4px;width:100%}
+.form .opc{display:flex;align-items:center;gap:6px;border:1.5px solid var(--linha);background:#fff;border-radius:99px;padding:8px 14px;font-weight:700;cursor:pointer}
+.form .opc:has(input:checked){border-color:var(--vinho);background:#fbeeee;color:var(--vinho)}
+.form .opc input{accent-color:var(--vinho);margin:0}
+.erro{color:#b42318;font-weight:700;margin:0;min-height:0}
+.erro:empty{display:none}
+.enviar{display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:14px;background:var(--zap);color:#fff;font-weight:900;font-size:18px;padding:16px}
+.enviar svg{width:24px;height:24px}
+@media(min-width:700px){.folha{bottom:auto;top:50%;transform:translateY(-50%);border-radius:22px;max-height:88vh}@keyframes sobe{from{opacity:.3}}}
+@media(max-width:380px){.prato{grid-template-columns:96px 1fr}.prato-foto,.prato-sem{width:96px;height:96px}.como li{font-size:13.5px}}
+.barra.escondida{visibility:hidden}

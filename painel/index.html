@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Painel do cardápio</title>
+<meta name="theme-color" content="#7a1f1f">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/painel/painel.css">
+<script src="/config.js"></script>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section class="login" id="tela-login" hidden>
+  <form class="login-caixa" id="form-login" novalidate>
+    <div class="selo" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M20 22v10a4 4 0 0 0 8 0V22M24 22v22M40 22c-4 0-6 5-6 11h6v11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h1>Painel do dono</h1>
+    <p class="login-loja" id="login-loja"></p>
+    <label>Usuário
+      <input name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    </label>
+    <label>Senha
+      <span class="senha">
+        <input name="senha" type="password" autocomplete="current-password" required>
+        <button type="button" id="ver-senha" aria-label="Mostrar senha">👁</button>
+      </span>
+    </label>
+    <p class="erro" id="erro-login" role="alert"></p>
+    <button class="btn-pri" type="submit" id="btn-entrar">Entrar</button>
+    <a class="voltar" href="/">← Voltar ao cardápio</a>
+  </form>
+</section>
+
+<!-- PAINEL -->
+<section class="painel" id="tela-painel" hidden>
+  <header class="cab">
+    <div>
+      <p class="cab-sobre">Painel do dono</p>
+      <h1 id="cab-nome">Cardápio</h1>
+    </div>
+    <div class="cab-acoes">
+      <a href="/" target="_blank" rel="noopener" class="btn-sec">Ver cardápio</a>
+      <button type="button" class="btn-sec" id="sair">Sair</button>
+    </div>
+  </header>
+
+  <div class="resumo" id="resumo"></div>
+
+  <button type="button" class="btn-add" id="nova">
+    <span>+</span> Adicionar comida
+  </button>
+
+  <div class="filtros" role="tablist" aria-label="Mostrar">
+    <button type="button" class="ativo" data-filtro="todas">Todas</button>
+    <button type="button" data-filtro="on">No cardápio</button>
+    <button type="button" data-filtro="off">Fora do cardápio</button>
+  </div>
+  <input class="busca" id="busca" type="search" placeholder="Procurar comida…" aria-label="Procurar comida">
+
+  <div id="lista" class="lista"><p class="vazio">Carregando…</p></div>
+</section>
+
+<!-- FORMULÁRIO -->
+<div class="fundo" id="fundo" hidden></div>
+<section class="janela" id="janela" role="dialog" aria-modal="true" aria-labelledby="jan-tit" hidden>
+  <form id="form" novalidate>
+    <div class="jan-cab">
+      <h2 id="jan-tit">Adicionar comida</h2>
+      <button type="button" class="fechar" data-fechar aria-label="Fechar">✕</button>
+    </div>
+    <label class="foto-campo" id="foto-campo">
+      <img id="foto-prev" alt="" hidden>
+      <span class="foto-vazia" id="foto-vazia">📷<b>Toque para pôr a foto</b><small>da galeria ou da câmera</small></span>
+      <input type="file" name="foto" accept="image/*" id="foto-input">
+    </label>
+    <label>Nome da comida *
+      <input name="nome" maxlength="80" required placeholder="Ex.: Feijoada completa">
+    </label>
+    <label>Categoria *
+      <input name="categoria" maxlength="40" required list="cats" placeholder="Ex.: Pratos do dia">
+      <datalist id="cats"></datalist>
+    </label>
+    <div class="chips" id="chips"></div>
+    <label>Preço (opcional)
+      <span class="preco-campo"><i>R$</i><input name="preco" inputmode="decimal" maxlength="10" placeholder="0,00"></span>
+    </label>
+    <label>Descrição (opcional)
+      <textarea name="descricao" rows="2" maxlength="300" placeholder="Ex.: Arroz, feijão, farofa e salada"></textarea>
+    </label>
+    <label class="troca">
+      <input type="checkbox" name="disponivel" checked>
+      <span class="troca-bola"></span>
+      <span class="troca-txt"></span>
+    </label>
+    <p class="erro" id="erro-form" role="alert"></p>
+    <div class="jan-pe">
+      <button type="button" class="btn-sec" data-fechar>Cancelar</button>
+      <button type="submit" class="btn-pri" id="salvar">Salvar</button>
+    </div>
+  </form>
+</section>
+
+<!-- CONFIRMAR APAGAR -->
+<section class="janela pequena" id="confirma" role="alertdialog" aria-modal="true" aria-labelledby="conf-tit" hidden>
+  <h2 id="conf-tit">Apagar comida?</h2>
+  <p id="conf-txt"></p>
+  <p class="dica">Se for só por hoje, é melhor deixar <b>Indisponível</b>: assim ela volta com um toque.</p>
+  <div class="jan-pe">
+    <button type="button" class="btn-sec" id="conf-nao">Não</button>
+    <button type="button" class="btn-perigo" id="conf-sim">Apagar</button>
+  </div>
+</section>
+
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+<script src="/demo.js"></script>
+<script src="/painel/painel.js"></script>
+</body>
+</html>
