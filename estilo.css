@@ -12,16 +12,18 @@ button{font:inherit;cursor:pointer}
 [hidden]{display:none!important}
 
 /* topo */
-.topo{background:#fff;color:var(--tinta);text-align:center;position:relative;margin-bottom:0}
-.topo-banner{background:#fff}
-.topo-banner img{width:100%;max-width:1000px;margin:0 auto;height:auto;aspect-ratio:1200/400}
-.topo-faixa{padding:2px 16px 22px;background:linear-gradient(#fff,var(--papel))}
+.topo{background:var(--papel);color:var(--tinta);text-align:center;position:relative;padding:14px 14px 0}
+.topo-banner{max-width:980px;margin:0 auto;background:#fff;border:3px solid var(--ouro);border-radius:34px;overflow:hidden;
+  box-shadow:0 10px 26px rgba(58,29,18,.18),0 0 0 6px #fff}
+.topo-banner img{width:100%;height:auto;aspect-ratio:1200/400}
+.topo-faixa{padding:20px 16px 20px}
 .so-leitor{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .topo-hoje{margin:0;font:800 20px/1.3 var(--tit);color:var(--vinho)}
 .topo-hoje::after{content:"";display:block;width:90px;height:3px;margin:10px auto 0;border-radius:3px;background:var(--ouro)}
 .topo-info{margin:12px 0 0;font-size:15px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .topo-info span{display:inline-block;background:#fff;border:1.5px solid var(--ouro);color:var(--cafe);font-weight:700;border-radius:99px;padding:5px 14px}
 .topo-info span:empty{display:none}
+@media (max-width:520px){.topo{padding:10px 10px 0}.topo-banner{border-radius:24px;border-width:2px;box-shadow:0 6px 18px rgba(58,29,18,.16),0 0 0 4px #fff}}
 
 /* como pedir */
 .como{max-width:880px;margin:26px auto 4px;padding:0 16px}
