@@ -33,6 +33,7 @@
   $('#nome').textContent = C.nome || 'Cardápio';
   $('#subtitulo').textContent = C.subtitulo || '';
   $('#horario').textContent = C.horario || '';
+  $('#taxa').textContent = C.taxaEntrega ? 'Taxa de entrega ' + C.taxaEntrega : '';
   var hoje = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
   $('#hoje').textContent = 'Cardápio de hoje · ' + hoje.charAt(0).toUpperCase() + hoje.slice(1);
   if (C.acompanha) $('#acompanha').innerHTML = '<b>Todo prato do almoço acompanha:</b> ' + esc(C.acompanha);
