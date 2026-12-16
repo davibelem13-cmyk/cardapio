@@ -304,6 +304,9 @@
     }
     if (!nome) { err.textContent = 'Escreva o nome da comida.'; form.nome.focus(); return; }
     if (!cat) { err.textContent = 'Escolha ou escreva a categoria.'; form.categoria.focus(); return; }
+    var chave = nome.toLowerCase().replace(/\s+/g, ' ');
+    var repetida = comidas.some(function (c) { return c !== editando && c.nome.trim().toLowerCase().replace(/\s+/g, ' ') === chave; });
+    if (repetida) { err.textContent = 'Essa comida já está na lista. Procure ela e use Editar.'; form.nome.focus(); return; }
     err.textContent = '';
     var btn = $('#salvar'); btn.disabled = true; btn.textContent = fotoNova ? 'Enviando foto…' : 'Salvando…';
     var velha = editando && editando.foto_url;
@@ -322,7 +325,13 @@
         fecharTudo(); desenhar();
         aviso(editando ? 'Alterações salvas' : '“' + nome + '” foi adicionada' + (salvo.disponivel ? ' ao cardápio' : ' (indisponível)'));
       })
-      .catch(function (x) { err.textContent = 'Não deu para salvar. Confira a internet e tente de novo.'; tratarErro(x); })
+      .catch(function (x) {
+        if (x && (x.status === 409 || /23505|duplicate/i.test(x.msg || ''))) {
+          err.textContent = 'Essa comida já está na lista. Procure ela e use Editar.';
+          form.nome.focus(); return;
+        }
+        err.textContent = 'Não deu para salvar. Confira a internet e tente de novo.'; tratarErro(x);
+      })
       .then(function () { btn.disabled = false; btn.textContent = 'Salvar'; });
   });
 
