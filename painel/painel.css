@@ -114,3 +114,29 @@ input,textarea{font:inherit}
   border-radius:12px;padding:12px 18px;font-weight:700;transition:.25s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
 .aviso.ver{opacity:1;transform:translate(-50%,0)}
 .aviso.ruim{background:var(--perigo)}
+
+/* abas e pedidos */
+.abas-painel{display:flex;gap:8px;padding:0 16px;margin:6px 0 4px}
+.abas-painel button{flex:1;border:1.5px solid var(--vinho);background:#fff;color:var(--vinho);border-radius:99px;padding:10px;font-weight:900;font-size:16px}
+.abas-painel button.ativo{background:var(--vinho);color:#fff}
+.selo-num{display:inline-block;min-width:22px;padding:1px 6px;margin-left:4px;border-radius:99px;background:#d99a2b;color:#2b1d14;font-size:13px}
+.dica-ped{margin:8px 16px;color:var(--suave);font-size:14px}
+.lista-pedidos{padding:0 16px 40px;display:grid;gap:12px}
+.pedido{background:#fff;border:1.5px solid var(--linha);border-radius:16px;padding:14px}
+.pedido.novo{border-color:var(--vinho);box-shadow:0 0 0 3px rgba(163,32,27,.12)}
+.pedido-topo{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.pedido-topo b{font-size:18px}
+.pedido-topo small{color:var(--suave)}
+.pedido ul{margin:8px 0;padding-left:18px}
+.pedido p{margin:3px 0;font-size:15px}
+.pedido .tot{font-weight:900;color:var(--vinho)}
+.pedido-acoes{display:flex;gap:8px;margin-top:10px;align-items:center}
+.pedido-acoes .btn-pri{flex:1}
+.tag-imp{font-size:13px;color:#178246;font-weight:700}
+#cupom-print{display:none}
+@media print{
+  body *{visibility:hidden}
+  #cupom-print,#cupom-print *{visibility:visible}
+  #cupom-print{display:block;position:absolute;left:0;top:0;width:58mm;margin:0;font:12px/1.25 monospace;white-space:pre-wrap;color:#000}
+  @page{size:58mm auto;margin:2mm}
+}

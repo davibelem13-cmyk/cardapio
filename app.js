@@ -203,6 +203,22 @@
     $('#campo-troco').hidden = form.pag.value !== 'Dinheiro';
   });
 
+  // guarda o pedido para o painel (não atrapalha o WhatsApp se falhar)
+  function salvarPedido(p) {
+    try {
+      if (DEMO) {
+        var l = JSON.parse(localStorage.getItem('card_demo_pedidos') || '[]');
+        p.id = 'd' + Date.now(); p.criado_em = new Date().toISOString(); p.numero = l.length + 1; p.impresso = false; p.total_parcial = p.parcial;
+        l.unshift(p); localStorage.setItem('card_demo_pedidos', JSON.stringify(l)); return;
+      }
+      fetch(C.supabaseUrl + '/rest/v1/rpc/card_criar_pedido', {
+        method: 'POST', keepalive: true,
+        headers: { apikey: C.supabaseKey, Authorization: 'Bearer ' + C.supabaseKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p: p })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var s = totais(), erro = $('#erro');
@@ -225,6 +241,12 @@
     L.push('Pagamento: ' + pag);
     if (form.obs.value.trim()) L.push('Obs.: ' + form.obs.value.trim());
     try { localStorage.setItem('card_cliente', JSON.stringify({ nome: nome, endereco: end })); } catch (er) {}
+    salvarPedido({
+      cliente: nome, tipo: entrega ? 'Entrega' : 'Retirada', endereco: entrega ? end : '',
+      pagamento: pag, obs: form.obs.value.trim(), taxa: entrega ? (C.taxaEntrega || '') : '',
+      total: s.t, parcial: s.semPreco,
+      itens: s.it.map(function (x) { return { q: x.q, nome: x.c.nome, preco: x.c.preco }; })
+    });
     var link = 'https://wa.me/' + String(C.whatsapp || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(L.join('\n'));
     window.open(link, '_blank', 'noopener') || (location.href = link);
   });

@@ -61,7 +61,7 @@
   }
 
   function mostrarLogin() { $('#tela-painel').hidden = true; $('#tela-login').hidden = false; }
-  function mostrarPainel() { $('#tela-login').hidden = true; $('#tela-painel').hidden = false; carregar(); }
+  function mostrarPainel() { $('#tela-login').hidden = true; $('#tela-painel').hidden = false; carregar(); iniciarPedidos(); }
 
   $('#ver-senha').addEventListener('click', function () {
     var i = $('#form-login').senha; i.type = i.type === 'password' ? 'text' : 'password';
@@ -334,6 +334,126 @@
       })
       .then(function () { btn.disabled = false; btn.textContent = 'Salvar'; });
   });
+
+
+  // ================= pedidos e cupom =================
+  var pedidos = [], vistos = null, timerPed = null, abaAtual = 'cardapio';
+  var COL = 32; // largura do cupom de 58 mm
+
+  function ascii(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e\n]/g, '?'); }
+  function quebrar(t, w) {
+    var out = [], l = '';
+    ascii(t).split(/\s+/).forEach(function (p) {
+      while (p.length > w) { if (l) { out.push(l); l = ''; } out.push(p.slice(0, w)); p = p.slice(w); }
+      if (!l) l = p; else if ((l + ' ' + p).length <= w) l += ' ' + p; else { out.push(l); l = p; }
+    });
+    if (l) out.push(l);
+    return out;
+  }
+  function duas(esq, dir) {
+    esq = ascii(esq); dir = ascii(dir);
+    var sobra = COL - dir.length - 1;
+    if (esq.length > sobra) { var q = quebrar(esq, sobra); var ult = q.pop(); return q.concat([ult + ' '.repeat(Math.max(1, COL - ult.length - dir.length)) + dir]); }
+    return [esq + ' '.repeat(COL - esq.length - dir.length) + dir];
+  }
+  function textoCupom(p) {
+    var d = new Date(p.criado_em), L = [];
+    var dd = ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    L.push(ascii(C.nome || 'Pedido').toUpperCase());
+    L.push('Pedido #' + p.numero + '  ' + dd);
+    L.push('-'.repeat(COL));
+    (p.itens || []).forEach(function (i) {
+      L = L.concat(duas(i.q + 'x ' + i.nome, i.preco != null ? reais(i.q * i.preco) : 'a combinar'));
+    });
+    L.push('-'.repeat(COL));
+    if (p.taxa) L = L.concat(duas('Taxa de entrega', p.taxa));
+    L = L.concat(duas('TOTAL', (p.total != null ? reais(p.total) : '') + (p.total_parcial ? ' +' : '')));
+    if (p.total_parcial) L.push('(+ itens a combinar)');
+    L.push('-'.repeat(COL));
+    L = L.concat(quebrar('Cliente: ' + p.cliente, COL));
+    L.push(p.tipo === 'Entrega' ? 'ENTREGA' : 'RETIRADA NO LOCAL');
+    if (p.endereco) L = L.concat(quebrar(p.endereco, COL));
+    L = L.concat(quebrar('Pagamento: ' + p.pagamento, COL));
+    if (p.obs) L = L.concat(quebrar('Obs: ' + p.obs, COL));
+    return L.join('\n');
+  }
+  function paraBase64(txt) {
+    // ESC @ (iniciar) + texto + avanço de papel
+    var b = '\x1b\x40' + txt + '\n\n\n\n';
+    return btoa(b);
+  }
+  var ANDROID = /Android/i.test(navigator.userAgent);
+  function imprimir(p) {
+    var txt = textoCupom(p);
+    if (ANDROID) {
+      // app gratuito RawBT recebe o cupom e manda para a impressora Bluetooth
+      location.href = 'intent:base64,' + paraBase64(txt) + '#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;';
+    } else {
+      $('#cupom-print').textContent = txt;
+      window.print();
+    }
+    marcarImpresso(p);
+  }
+  function marcarImpresso(p) {
+    p.impresso = true;
+    if (DEMO) { try { var l = JSON.parse(localStorage.getItem('card_demo_pedidos') || '[]'); l.forEach(function (x) { if (x.id === p.id) x.impresso = true; }); localStorage.setItem('card_demo_pedidos', JSON.stringify(l)); } catch (e) {} }
+    else api('/rest/v1/card_pedidos?id=eq.' + encodeURIComponent(p.id), { method: 'PATCH', json: { impresso: true } }).catch(function () {});
+    desenharPedidos();
+  }
+  function desenharPedidos() {
+    var novos = pedidos.filter(function (p) { return !p.impresso; }).length;
+    var selo = $('#selo-pedidos'); selo.hidden = !novos; selo.textContent = novos;
+    document.title = (novos ? '(' + novos + ') ' : '') + 'Painel do cardápio';
+    $('#dica-ped').textContent = ANDROID
+      ? 'Toque em Imprimir: o cupom abre no app RawBT e sai na impressora Bluetooth.'
+      : 'Toque em Imprimir: abre a impressão do aparelho (precisa de impressora AirPrint ou ligada ao computador).';
+    if (!pedidos.length) { $('#lista-pedidos').innerHTML = '<p class="vazio">Ainda não chegou nenhum pedido.</p>'; return; }
+    $('#lista-pedidos').innerHTML = pedidos.map(function (p) {
+      var d = new Date(p.criado_em), hora = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+      return '<article class="pedido' + (p.impresso ? '' : ' novo') + '"><div class="pedido-topo"><b>Pedido #' + esc(p.numero) + '</b><small>' + esc(d.toLocaleDateString('pt-BR')) + ' ' + hora + '</small></div>' +
+        '<ul>' + (p.itens || []).map(function (i) { return '<li>' + esc(i.q) + 'x ' + esc(i.nome) + '</li>'; }).join('') + '</ul>' +
+        '<p class="tot">Total: ' + (p.total != null ? reais(p.total) : '') + (p.total_parcial ? ' + itens a combinar' : '') + '</p>' +
+        '<p><b>' + esc(p.cliente) + '</b> · ' + esc(p.tipo) + '</p>' + (p.endereco ? '<p>' + esc(p.endereco) + '</p>' : '') +
+        '<p>Pagamento: ' + esc(p.pagamento) + '</p>' + (p.obs ? '<p>Obs.: ' + esc(p.obs) + '</p>' : '') +
+        '<div class="pedido-acoes"><button type="button" class="btn-pri" data-imprimir="' + esc(p.id) + '">🖨 ' + (p.impresso ? 'Imprimir de novo' : 'Imprimir') + '</button>' +
+        (p.impresso ? '<span class="tag-imp">✓ impresso</span>' : '') + '</div></article>';
+    }).join('');
+  }
+  function bipe() {
+    try {
+      var A = window.AudioContext || window.webkitAudioContext, c = new A(), o = c.createOscillator(), g = c.createGain();
+      o.connect(g); g.connect(c.destination); o.frequency.value = 880; g.gain.value = 0.15; o.start(); setTimeout(function () { o.stop(); c.close(); }, 350);
+    } catch (e) {}
+  }
+  function carregarPedidos() {
+    var p = DEMO ? Promise.resolve(JSON.parse(localStorage.getItem('card_demo_pedidos') || '[]'))
+      : api('/rest/v1/card_pedidos?select=*&order=criado_em.desc&limit=60');
+    return p.then(function (l) {
+      pedidos = l || [];
+      var ids = pedidos.map(function (x) { return x.id; });
+      if (vistos && ids.some(function (i) { return vistos.indexOf(i) < 0; })) { bipe(); aviso('Chegou um pedido novo!'); }
+      vistos = ids; desenharPedidos();
+    }).catch(tratarErro);
+  }
+  function irParaAba(a) {
+    abaAtual = a;
+    document.querySelectorAll('[data-aba]').forEach(function (b) { b.classList.toggle('ativo', b.getAttribute('data-aba') === a); });
+    $('#aba-pedidos').hidden = a !== 'pedidos';
+    $('#aba-cardapio').hidden = a !== 'cardapio';
+  }
+  document.querySelector('.abas-painel').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-aba]'); if (b) { irParaAba(b.getAttribute('data-aba')); if (b.getAttribute('data-aba') === 'pedidos') carregarPedidos(); }
+  });
+  $('#lista-pedidos').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-imprimir]'); if (!b) return;
+    var p = pedidos.find(function (x) { return String(x.id) === b.getAttribute('data-imprimir'); });
+    if (p) imprimir(p);
+  });
+  function iniciarPedidos() {
+    if (timerPed) return;
+    carregarPedidos();
+    timerPed = setInterval(function () { if (!document.hidden) carregarPedidos(); }, 15000);
+  }
 
   // ================= início =================
   if (DEMO) { mostrarPainel(); return; }
