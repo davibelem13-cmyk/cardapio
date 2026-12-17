@@ -463,9 +463,9 @@
     var p = BT.fila[0];
     var pronto = (BT.dev.gatt.connected && BT.ch) ? Promise.resolve() : conectarBT();
     pronto.then(function () { return escreverBT(textoCupom(p)); })
-      .then(function () { BT.fila.shift(); marcarImpresso(p); estadoAuto('Ligada. Último cupom: pedido #' + p.numero, 'ok'); })
-      .catch(function () { BT.ch = null; estadoAuto('Não consegui imprimir o pedido #' + p.numero + '. Veja se a impressora está ligada e perto. Vou tentar de novo.', 'ruim'); })
-      .then(function () { BT.ocupado = false; if (BT.fila.length) setTimeout(rodarFila, 4000); });
+      .then(function () { BT.ultimoOk = true; BT.fila.shift(); marcarImpresso(p); estadoAuto('Ligada. Último cupom: pedido #' + p.numero, 'ok'); })
+      .catch(function () { BT.ultimoOk = false; BT.ch = null; estadoAuto('Não consegui imprimir o pedido #' + p.numero + '. Veja se a impressora está ligada e perto. Vou tentar de novo.', 'ruim'); })
+      .then(function (ok) { BT.ocupado = false; if (BT.fila.length) setTimeout(rodarFila, BT.ultimoOk ? 700 : 4000); });
   }
   function escolherImpressora() {
     return navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: SERVICOS })
@@ -528,7 +528,7 @@
   }
   function carregarPedidos() {
     var p = DEMO ? Promise.resolve(JSON.parse(localStorage.getItem('card_demo_pedidos') || '[]'))
-      : api('/rest/v1/card_pedidos?select=*&order=criado_em.desc&limit=60');
+      : api('/rest/v1/card_pedidos?select=*&order=criado_em.desc&limit=500');
     return p.then(function (l) {
       pedidos = l || [];
       var ids = pedidos.map(function (x) { return x.id; });
