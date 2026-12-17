@@ -140,3 +140,9 @@ input,textarea{font:inherit}
   #cupom-print{display:block;position:absolute;left:0;top:0;width:58mm;margin:0;font:12px/1.25 monospace;white-space:pre-wrap;color:#000}
   @page{size:58mm auto;margin:2mm}
 }
+
+.auto-box{margin:8px 16px 0;padding:12px;border:1.5px dashed var(--ouro);border-radius:14px;background:#fff7e3}
+.auto-box .btn-pri{width:100%}
+.auto-estado{margin:8px 0 0;font-size:14px;line-height:1.35}
+.auto-estado.ok{color:#178246;font-weight:700}
+.auto-estado.ruim{color:var(--vinho);font-weight:700}

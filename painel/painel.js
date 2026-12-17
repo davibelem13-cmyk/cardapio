@@ -400,12 +400,87 @@
     else api('/rest/v1/card_pedidos?id=eq.' + encodeURIComponent(p.id), { method: 'PATCH', json: { impresso: true } }).catch(function () {});
     desenharPedidos();
   }
+
+  // ---- impressão automática por Bluetooth (Chrome no Android) ----
+  var BT = { dev: null, ch: null, ligada: false, fila: [], ocupado: false, wake: null };
+  var SERVICOS = ['000018f0-0000-1000-8000-00805f9b34fb', '0000ff00-0000-1000-8000-00805f9b34fb', '0000ffe0-0000-1000-8000-00805f9b34fb',
+    '0000fee7-0000-1000-8000-00805f9b34fb', '0000fff0-0000-1000-8000-00805f9b34fb', '0000ff12-0000-1000-8000-00805f9b34fb',
+    '0000ae30-0000-1000-8000-00805f9b34fb', 'e7810a71-73ae-499d-8c15-faa9aef0c3f2', '49535343-fe7d-4ae5-8fa9-9fafd205e455'];
+  function estadoAuto(txt, cls) { var e = $('#auto-estado'); e.textContent = txt; e.className = 'auto-estado' + (cls ? ' ' + cls : ''); }
+  function acharCaracteristica(server) {
+    return server.getPrimaryServices().then(function (ss) {
+      var achado = null;
+      return ss.reduce(function (cadeia, s) {
+        return cadeia.then(function () {
+          if (achado) return;
+          return s.getCharacteristics().then(function (cs) {
+            cs.forEach(function (c) { if (!achado && (c.properties.write || c.properties.writeWithoutResponse)) achado = c; });
+          }).catch(function () {});
+        });
+      }, Promise.resolve()).then(function () { if (!achado) throw new Error('sem caracteristica'); return achado; });
+    });
+  }
+  function conectarBT() {
+    return BT.dev.gatt.connect().then(acharCaracteristica).then(function (c) { BT.ch = c; });
+  }
+  function escreverBT(txt) {
+    var bytes;
+    bytes = new Uint8Array([0x1b, 0x40].concat(Array.prototype.slice.call(new TextEncoder().encode(ascii(txt) + '\n\n\n\n'))));
+    var i = 0, ch = BT.ch, sem = ch.properties.writeWithoutResponse;
+    function prox() {
+      if (i >= bytes.length) return Promise.resolve();
+      var pedaco = bytes.slice(i, i + 100); i += 100;
+      var w = sem ? ch.writeValueWithoutResponse(pedaco) : ch.writeValue(pedaco);
+      return w.then(function () { return new Promise(function (r) { setTimeout(r, 30); }); }).then(prox);
+    }
+    return prox();
+  }
+  function rodarFila() {
+    if (BT.ocupado || !BT.fila.length) return;
+    BT.ocupado = true;
+    var p = BT.fila[0];
+    var pronto = (BT.dev.gatt.connected && BT.ch) ? Promise.resolve() : conectarBT();
+    pronto.then(function () { return escreverBT(textoCupom(p)); })
+      .then(function () { BT.fila.shift(); marcarImpresso(p); estadoAuto('Ligada. Último cupom: pedido #' + p.numero, 'ok'); })
+      .catch(function () { BT.ch = null; estadoAuto('Não consegui imprimir o pedido #' + p.numero + '. Veja se a impressora está ligada e perto. Vou tentar de novo.', 'ruim'); })
+      .then(function () { BT.ocupado = false; if (BT.fila.length) setTimeout(rodarFila, 4000); });
+  }
+  function ligarAuto() {
+    if (!navigator.bluetooth) return;
+    estadoAuto('Procurando… escolha a sua impressora na lista.', '');
+    navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: SERVICOS })
+      .then(function (d) { BT.dev = d; d.addEventListener('gattserverdisconnected', function () { BT.ch = null; }); return conectarBT(); })
+      .then(function () {
+        BT.ligada = true; $('#btn-auto').textContent = '🖨 Impressão automática LIGADA';
+        estadoAuto('Ligada. Deixe esta tela aberta e o celular com a tela acesa. Cada pedido novo imprime sozinho.', 'ok');
+        if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { BT.wake = w; }).catch(function () {});
+        // cupom de teste curto
+        return escreverBT('IMPRESSAO AUTOMATICA\nLIGADA\n' + ascii(C.nome || ''));
+      })
+      .catch(function (e) {
+        BT.ligada = false;
+        estadoAuto(e && e.name === 'NotFoundError' ? 'Nenhuma impressora escolhida.' : 'Não deu para conectar. Ligue a impressora, deixe o Bluetooth do celular ligado e tente de novo.', 'ruim');
+      });
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && BT.ligada && navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { BT.wake = w; }).catch(function () {});
+  });
+  (function () {
+    var b = $('#btn-auto');
+    if (!navigator.bluetooth) {
+      b.hidden = true;
+      estadoAuto(ANDROID ? 'Impressão automática precisa do navegador Chrome. Abra o painel no Chrome.' : 'Impressão automática só funciona no Android com Chrome. Neste aparelho, use o botão Imprimir de cada pedido.', '');
+      return;
+    }
+    b.addEventListener('click', ligarAuto);
+  })();
+
   function desenharPedidos() {
     var novos = pedidos.filter(function (p) { return !p.impresso; }).length;
     var selo = $('#selo-pedidos'); selo.hidden = !novos; selo.textContent = novos;
     document.title = (novos ? '(' + novos + ') ' : '') + 'Painel do cardápio';
     $('#dica-ped').textContent = ANDROID
-      ? 'Toque em Imprimir: o cupom abre no app RawBT e sai na impressora Bluetooth.'
+      ? 'Sem a impressão automática, toque em Imprimir: o cupom abre no app RawBT.'
       : 'Toque em Imprimir: abre a impressão do aparelho (precisa de impressora AirPrint ou ligada ao computador).';
     if (!pedidos.length) { $('#lista-pedidos').innerHTML = '<p class="vazio">Ainda não chegou nenhum pedido.</p>'; return; }
     $('#lista-pedidos').innerHTML = pedidos.map(function (p) {
@@ -432,6 +507,12 @@
       pedidos = l || [];
       var ids = pedidos.map(function (x) { return x.id; });
       if (vistos && ids.some(function (i) { return vistos.indexOf(i) < 0; })) { bipe(); aviso('Chegou um pedido novo!'); }
+      if (vistos && BT.ligada) {
+        pedidos.filter(function (x) { return vistos.indexOf(x.id) < 0 && !x.impresso; }).reverse().forEach(function (x) {
+          if (!BT.fila.some(function (f) { return f.id === x.id; })) BT.fila.push(x);
+        });
+      }
+      rodarFila();
       vistos = ids; desenharPedidos();
     }).catch(tratarErro);
   }
@@ -452,7 +533,7 @@
   function iniciarPedidos() {
     if (timerPed) return;
     carregarPedidos();
-    timerPed = setInterval(function () { if (!document.hidden) carregarPedidos(); }, 15000);
+    timerPed = setInterval(function () { if (!document.hidden) carregarPedidos(); }, 8000);
   }
 
   // ================= início =================
