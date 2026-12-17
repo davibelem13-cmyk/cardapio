@@ -385,13 +385,16 @@
   var ANDROID = /Android/i.test(navigator.userAgent);
   function imprimir(p) {
     var txt = textoCupom(p);
-    if (ANDROID) {
-      // app gratuito RawBT recebe o cupom e manda para a impressora Bluetooth
-      location.href = 'intent:base64,' + paraBase64(txt) + '#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;';
-    } else {
-      $('#cupom-print').textContent = txt;
-      window.print();
+    if (navigator.bluetooth) {
+      // Android/Chrome: imprime direto no Bluetooth, sem app extra
+      var pronto = (BT.dev && BT.dev.gatt.connected && BT.ch) ? Promise.resolve() : escolherImpressora();
+      pronto.then(function () { return escreverBT(txt); })
+        .then(function () { marcarImpresso(p); aviso('Cupom enviado para a impressora'); })
+        .catch(function (e) { BT.ch = null; aviso(e && e.name === 'NotFoundError' ? 'Nenhuma impressora escolhida' : 'Não consegui imprimir. Ligue a impressora e tente de novo.', true); });
+      return;
     }
+    $('#cupom-print').textContent = txt;
+    window.print();
     marcarImpresso(p);
   }
   function marcarImpresso(p) {
@@ -445,11 +448,14 @@
       .catch(function () { BT.ch = null; estadoAuto('Não consegui imprimir o pedido #' + p.numero + '. Veja se a impressora está ligada e perto. Vou tentar de novo.', 'ruim'); })
       .then(function () { BT.ocupado = false; if (BT.fila.length) setTimeout(rodarFila, 4000); });
   }
+  function escolherImpressora() {
+    return navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: SERVICOS })
+      .then(function (d) { BT.dev = d; d.addEventListener('gattserverdisconnected', function () { BT.ch = null; }); return conectarBT(); });
+  }
   function ligarAuto() {
     if (!navigator.bluetooth) return;
     estadoAuto('Procurando… escolha a sua impressora na lista.', '');
-    navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: SERVICOS })
-      .then(function (d) { BT.dev = d; d.addEventListener('gattserverdisconnected', function () { BT.ch = null; }); return conectarBT(); })
+    escolherImpressora()
       .then(function () {
         BT.ligada = true; $('#btn-auto').textContent = '🖨 Impressão automática LIGADA';
         estadoAuto('Ligada. Deixe esta tela aberta e o celular com a tela acesa. Cada pedido novo imprime sozinho.', 'ok');
@@ -480,7 +486,7 @@
     var selo = $('#selo-pedidos'); selo.hidden = !novos; selo.textContent = novos;
     document.title = (novos ? '(' + novos + ') ' : '') + 'Painel do cardápio';
     $('#dica-ped').textContent = ANDROID
-      ? 'Sem a impressão automática, toque em Imprimir: o cupom abre no app RawBT.'
+      ? 'Toque em Imprimir: o cupom sai direto na impressora Bluetooth, sem app extra (na primeira vez você escolhe a impressora).'
       : 'Toque em Imprimir: abre a impressão do aparelho (precisa de impressora AirPrint ou ligada ao computador).';
     if (!pedidos.length) { $('#lista-pedidos').innerHTML = '<p class="vazio">Ainda não chegou nenhum pedido.</p>'; return; }
     $('#lista-pedidos').innerHTML = pedidos.map(function (p) {
