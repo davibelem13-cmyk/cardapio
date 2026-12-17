@@ -393,9 +393,28 @@
         .catch(function (e) { BT.ch = null; aviso(e && e.name === 'NotFoundError' ? 'Nenhuma impressora escolhida' : 'Não consegui imprimir. Ligue a impressora e tente de novo.', true); });
       return;
     }
+    if (IOS) { enviarImagem(p, txt); return; }
     $('#cupom-print').textContent = txt;
     window.print();
     marcarImpresso(p);
+  }
+  var IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  // iPhone: gera a imagem do cupom (58 mm) e abre a folha de compartilhar, onde você escolhe o app da impressora
+  function enviarImagem(p, txt) {
+    var L = txt.split('\n'), cv = document.createElement('canvas'), g;
+    cv.width = 384; cv.height = L.length * 26 + 40; g = cv.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+    g.fillStyle = '#000'; g.font = '20px "Courier New", monospace'; g.textBaseline = 'top';
+    L.forEach(function (l, i) { g.fillText(l, 0, 20 + i * 26); });
+    cv.toBlob(function (blob) {
+      var f = new File([blob], 'pedido-' + p.numero + '.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) {
+        navigator.share({ files: [f] }).then(function () { marcarImpresso(p); }).catch(function () {});
+      } else {
+        window.open(URL.createObjectURL(blob), '_blank');
+        aviso('Segure a imagem para salvar ou compartilhar', false);
+      }
+    }, 'image/png');
   }
   function marcarImpresso(p) {
     p.impresso = true;
@@ -475,7 +494,7 @@
     var b = $('#btn-auto');
     if (!navigator.bluetooth) {
       b.hidden = true;
-      estadoAuto(ANDROID ? 'Impressão automática precisa do navegador Chrome. Abra o painel no Chrome.' : 'Impressão automática só funciona no Android com Chrome. Neste aparelho, use o botão Imprimir de cada pedido.', '');
+      estadoAuto(ANDROID ? 'Impressão automática precisa do navegador Chrome. Abra o painel no Chrome.' : 'Impressão automática só funciona no Android com Chrome. No iPhone, use o botão Imprimir de cada pedido e escolha o app da impressora.', '');
       return;
     }
     b.addEventListener('click', ligarAuto);
@@ -487,7 +506,8 @@
     document.title = (novos ? '(' + novos + ') ' : '') + 'Painel do cardápio';
     $('#dica-ped').textContent = ANDROID
       ? 'Toque em Imprimir: o cupom sai direto na impressora Bluetooth, sem app extra (na primeira vez você escolhe a impressora).'
-      : 'Toque em Imprimir: abre a impressão do aparelho (precisa de impressora AirPrint ou ligada ao computador).';
+      : (IOS ? 'Toque em Imprimir: abre a folha de compartilhar com a imagem do cupom. Escolha o app da impressora (ex.: OpenLabel).'
+        : 'Toque em Imprimir: abre a impressão do aparelho (precisa de impressora ligada ao computador).');
     if (!pedidos.length) { $('#lista-pedidos').innerHTML = '<p class="vazio">Ainda não chegou nenhum pedido.</p>'; return; }
     $('#lista-pedidos').innerHTML = pedidos.map(function (p) {
       var d = new Date(p.criado_em), hora = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
