@@ -146,3 +146,7 @@ input,textarea{font:inherit}
 .auto-estado{margin:8px 0 0;font-size:14px;line-height:1.35}
 .auto-estado.ok{color:#178246;font-weight:700}
 .auto-estado.ruim{color:var(--vinho);font-weight:700}
+
+.ver-cupom{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.8);display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px;overflow:auto;color:#fff;text-align:center}
+.ver-cupom img{background:#fff;width:min(384px,100%);height:auto}
+.ver-cupom[hidden]{display:none}

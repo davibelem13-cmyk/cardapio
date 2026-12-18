@@ -393,28 +393,39 @@
         .catch(function (e) { BT.ch = null; aviso(e && e.name === 'NotFoundError' ? 'Nenhuma impressora escolhida' : 'Não consegui imprimir. Ligue a impressora e tente de novo.', true); });
       return;
     }
-    if (IOS) { enviarImagem(p, txt); return; }
+    if (IOS) { enviarImagem(p); return; }
     $('#cupom-print').textContent = txt;
     window.print();
     marcarImpresso(p);
   }
   var IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  // iPhone: gera a imagem do cupom (58 mm) e abre a folha de compartilhar, onde você escolhe o app da impressora
-  function enviarImagem(p, txt) {
-    var L = txt.split('\n'), cv = document.createElement('canvas'), g;
+  // iPhone: a imagem do cupom (58 mm) é feita ANTES do toque, porque o Safari só deixa abrir
+  // a folha de compartilhar direto no toque (se a imagem for feita na hora, ele bloqueia)
+  var imagens = {};
+  function fazerImagem(p) {
+    var L = textoCupom(p).split('\n'), cv = document.createElement('canvas'), g;
     cv.width = 384; cv.height = L.length * 26 + 40; g = cv.getContext('2d');
     g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
     g.fillStyle = '#000'; g.font = '20px "Courier New", monospace'; g.textBaseline = 'top';
     L.forEach(function (l, i) { g.fillText(l, 0, 20 + i * 26); });
     cv.toBlob(function (blob) {
-      var f = new File([blob], 'pedido-' + p.numero + '.png', { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [f] })) {
-        navigator.share({ files: [f] }).then(function () { marcarImpresso(p); }).catch(function () {});
-      } else {
-        window.open(URL.createObjectURL(blob), '_blank');
-        aviso('Segure a imagem para salvar ou compartilhar', false);
-      }
+      if (blob) imagens[p.id] = { file: new File([blob], 'pedido-' + p.numero + '.png', { type: 'image/png' }), url: URL.createObjectURL(blob) };
     }, 'image/png');
+  }
+  function prepararImagens() { if (IOS) pedidos.slice(0, 40).forEach(function (p) { if (!imagens[p.id]) fazerImagem(p); }); }
+  function verImagem(p) {
+    var im = imagens[p.id]; if (!im) return aviso('Aguarde um instante e toque de novo', true);
+    var f = $('#ver-cupom'); f.hidden = false;
+    f.querySelector('img').src = im.url;
+    marcarImpresso(p);
+  }
+  function enviarImagem(p) {
+    var im = imagens[p.id];
+    if (!im) { fazerImagem(p); return aviso('Preparando o cupom… toque em Imprimir de novo', true); }
+    if (navigator.canShare && navigator.canShare({ files: [im.file] })) {
+      navigator.share({ files: [im.file] }).then(function () { marcarImpresso(p); })
+        .catch(function (e) { if (e && e.name !== 'AbortError') verImagem(p); });
+    } else verImagem(p);
   }
   function marcarImpresso(p) {
     p.impresso = true;
@@ -501,6 +512,7 @@
   })();
 
   function desenharPedidos() {
+    prepararImagens();
     var novos = pedidos.filter(function (p) { return !p.impresso; }).length;
     var selo = $('#selo-pedidos'); selo.hidden = !novos; selo.textContent = novos;
     document.title = (novos ? '(' + novos + ') ' : '') + 'Painel do cardápio';
@@ -556,6 +568,7 @@
     var p = pedidos.find(function (x) { return String(x.id) === b.getAttribute('data-imprimir'); });
     if (p) imprimir(p);
   });
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-fechar-cupom]')) $('#ver-cupom').hidden = true; });
   function iniciarPedidos() {
     if (timerPed) return;
     carregarPedidos();
