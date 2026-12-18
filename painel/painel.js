@@ -61,7 +61,7 @@
   }
 
   function mostrarLogin() { $('#tela-painel').hidden = true; $('#tela-login').hidden = false; }
-  function mostrarPainel() { $('#tela-login').hidden = true; $('#tela-painel').hidden = false; carregar(); iniciarPedidos(); }
+  function mostrarPainel() { $('#tela-login').hidden = true; $('#tela-painel').hidden = false; carregar(); iniciarPedidos(); var ab = 'pedidos'; try { ab = localStorage.getItem('card_aba') || 'pedidos'; } catch (e) {} irParaAba(ab); }
 
   $('#ver-senha').addEventListener('click', function () {
     var i = $('#form-login').senha; i.type = i.type === 'password' ? 'text' : 'password';
@@ -239,7 +239,7 @@
     $('#fundo').hidden = false; $(sel).hidden = false; document.body.style.overflow = 'hidden';
   }
   function fecharTudo() {
-    $('#fundo').hidden = true; $('#janela').hidden = true; $('#confirma').hidden = true; document.body.style.overflow = '';
+    $('#fundo').hidden = true; $('#janela').hidden = true; $('#confirma').hidden = true; $('#jan-caixa').hidden = true; document.body.style.overflow = '';
     if (focoAntes && focoAntes.focus) focoAntes.focus();
   }
   document.querySelectorAll('[data-fechar]').forEach(function (b) { b.addEventListener('click', fecharTudo); });
@@ -529,6 +529,7 @@
         '<p><b>' + esc(p.cliente) + '</b> · ' + esc(p.tipo) + '</p>' + (p.endereco ? '<p>' + esc(p.endereco) + '</p>' : '') +
         '<p>Pagamento: ' + esc(p.pagamento) + '</p>' + (p.obs ? '<p>Obs.: ' + esc(p.obs) + '</p>' : '') +
         '<div class="pedido-acoes"><button type="button" class="btn-pri" data-imprimir="' + esc(p.id) + '">🖨 ' + (p.impresso ? 'Imprimir de novo' : 'Imprimir') + '</button>' +
+        '<button type="button" class="btn-sec" data-lancar="' + esc(p.id) + '">' + (window.CAIXA && window.CAIXA.lancado(p.id) ? '✓ No caixa' : '+ Caixa') + '</button>' +
         (p.impresso ? '<span class="tag-imp">✓ impresso</span>' : '') + '</div></article>';
     }).join('');
   }
@@ -557,11 +558,15 @@
   function irParaAba(a) {
     abaAtual = a;
     document.querySelectorAll('[data-aba]').forEach(function (b) { b.classList.toggle('ativo', b.getAttribute('data-aba') === a); });
-    $('#aba-pedidos').hidden = a !== 'pedidos';
-    $('#aba-cardapio').hidden = a !== 'cardapio';
+    ['pedidos', 'caixa', 'cardapio'].forEach(function (x) { $('#aba-' + x).hidden = x !== a; });
+    $('#cab-sub').textContent = { pedidos: 'Pedidos do site', caixa: 'Caixa do dia', cardapio: 'Pratos do cardápio' }[a];
+    window.scrollTo(0, 0);
+    if (a === 'pedidos') carregarPedidos();
+    if (a === 'caixa' && window.CAIXA) window.CAIXA.carregar();
+    try { localStorage.setItem('card_aba', a); } catch (e) {}
   }
-  document.querySelector('.abas-painel').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-aba]'); if (b) { irParaAba(b.getAttribute('data-aba')); if (b.getAttribute('data-aba') === 'pedidos') carregarPedidos(); }
+  document.querySelector('.menu').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-aba]'); if (b) irParaAba(b.getAttribute('data-aba'));
   });
   $('#lista-pedidos').addEventListener('click', function (e) {
     var b = e.target.closest('[data-imprimir]'); if (!b) return;
@@ -574,6 +579,11 @@
     carregarPedidos();
     timerPed = setInterval(function () { if (!document.hidden) carregarPedidos(); }, 8000);
   }
+
+  window.PAINEL = {
+    api: api, aviso: aviso, esc: esc, reais: reais, demo: DEMO, tratarErro: tratarErro,
+    abrir: abrir, fechar: fecharTudo, pedidos: function () { return pedidos; }, redesenharPedidos: function () { desenharPedidos(); }
+  };
 
   // ================= início =================
   if (DEMO) { mostrarPainel(); return; }

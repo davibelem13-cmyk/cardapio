@@ -4,54 +4,68 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Feijoada da Creuza · Cardápio do almoço</title>
-<meta name="description" content="Cardápio do almoço de hoje. Escolha seu prato e peça direto pelo WhatsApp.">
+<meta name="description" content="Cardápio do almoço de hoje. Escolha seus pratos e envie o pedido pelo WhatsApp.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://images.unsplash.com https://txwdnzwedtmgbrkkllwz.supabase.co; connect-src 'self' https://txwdnzwedtmgbrkkllwz.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta property="og:title" content="Feijoada da Creuza · Cardápio do almoço">
-<meta property="og:description" content="Cardápio do almoço de hoje. Escolha seu prato e peça direto pelo WhatsApp.">
+<meta property="og:description" content="Cardápio do almoço de hoje. Escolha seus pratos e envie o pedido pelo WhatsApp.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://cardapio-sabordacasa.vercel.app/assets/og-v1.jpg">
-<meta name="theme-color" content="#fbf5e9">
+<meta name="theme-color" content="#1e1410">
 <link rel="icon" href="/assets/icone-v1.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/icone-v1.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/estilo.css">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/estilo.css?v=2">
 <script src="/config.js"></script>
 </head>
 <body>
-<header class="topo">
-  <div class="topo-banner"><img src="/assets/banner-v1.webp" width="1200" height="400" alt="Restaurante Feijoada da Creuza: sabor caseiro que conquista!" fetchpriority="high"></div>
-  <div class="topo-faixa">
-    <p class="so-leitor topo-sobre">Cardápio</p>
-    <h1 class="so-leitor" id="nome">Feijoada da Creuza</h1>
-    <p class="so-leitor topo-sub" id="subtitulo"></p>
-    <p class="topo-hoje" id="hoje"></p>
-    <p class="topo-info"><span id="horario"></span><span id="taxa"></span></p>
+
+<header class="hero">
+  <img class="hero-foto" src="/assets/casa/hero-v1.webp" alt="" fetchpriority="high">
+  <div class="hero-in">
+    <img class="hero-logo" src="/assets/logo-v1.webp" width="132" height="132" alt="Restaurante Feijoada da Creuza">
+    <h1 class="hero-nome" id="nome">Feijoada da Creuza</h1>
+    <p class="hero-sub" id="subtitulo"></p>
+    <p class="hero-hoje" id="hoje"></p>
+    <ul class="hero-info" id="hero-info"></ul>
   </div>
 </header>
 
-<section class="como" aria-label="Como pedir">
-  <ol>
-    <li><b>1</b><span>Escolha sua comida</span></li>
-    <li><b>2</b><span>Toque em <em>Adicionar</em></span></li>
-    <li><b>3</b><span>Envie o pedido pelo WhatsApp</span></li>
-  </ol>
-</section>
-
-<div class="acompanha-wrap"><p class="acompanha" id="acompanha"></p></div>
-
-<nav class="abas" id="abas" aria-label="Categorias"></nav>
+<div class="trilho" id="trilho">
+  <div class="trilho-in">
+    <button type="button" class="busca-btn" id="busca-btn" aria-label="Procurar prato" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <nav class="abas" id="abas" aria-label="Categorias"></nav>
+  </div>
+  <div class="busca" id="busca" hidden>
+    <input type="search" id="busca-campo" placeholder="Procurar prato, ex.: frango" aria-label="Procurar prato" autocomplete="off">
+  </div>
+</div>
 
 <main id="cardapio" class="cardapio">
   <p class="carregando">Carregando o cardápio…</p>
 </main>
 
+<section class="casa" aria-labelledby="casa-tit">
+  <img class="casa-foto" src="/assets/casa/mesa-v1.webp" alt="Mesa com arroz, feijão tropeiro, farofa, vinagrete, frango e carne assada" loading="lazy">
+  <div class="casa-txt">
+    <h2 id="casa-tit">Como pedir</h2>
+    <ol class="passos">
+      <li><b>Escolha</b> os pratos de hoje e toque em <b>+</b>.</li>
+      <li><b>Confira</b> seu pedido, diga se é entrega ou retirada e como vai pagar.</li>
+      <li><b>Envie</b> pelo WhatsApp. A gente confirma por lá.</li>
+    </ol>
+  </div>
+</section>
+
 <footer class="rodape">
-  <img class="rodape-logo" src="/assets/logo-v1.webp" width="110" height="110" alt="" loading="lazy">
+  <img class="rodape-logo" src="/assets/logo-v1.webp" width="96" height="96" alt="" loading="lazy">
   <p class="rodape-nome" id="rodape-nome"></p>
   <p id="rodape-end"></p>
   <p id="rodape-hor"></p>
+  <a class="rodape-zap" id="rodape-zap" target="_blank" rel="noopener">Falar no WhatsApp</a>
   <a class="rodape-dono" href="/painel">Área do dono</a>
 </footer>
 
@@ -62,36 +76,58 @@
 </button>
 
 <div class="fundo" id="fundo" hidden></div>
+
+<!-- detalhe do prato -->
+<section class="folha folha-prato" id="detalhe" role="dialog" aria-modal="true" aria-labelledby="det-nome" hidden>
+  <button class="fechar" type="button" data-fechar aria-label="Fechar">✕</button>
+  <div class="det-foto" id="det-foto"></div>
+  <div class="det-corpo">
+    <p class="det-cat" id="det-cat"></p>
+    <h2 id="det-nome"></h2>
+    <p class="det-desc" id="det-desc"></p>
+    <p class="det-preco" id="det-preco"></p>
+    <div class="det-pe">
+      <div class="passo" aria-label="Quantidade">
+        <button type="button" id="det-menos" aria-label="Tirar um">−</button>
+        <output id="det-qtd">1</output>
+        <button type="button" id="det-mais" aria-label="Pôr mais um">+</button>
+      </div>
+      <button type="button" class="btn-ouro" id="det-add">Adicionar</button>
+    </div>
+  </div>
+</section>
+
+<!-- pedido -->
 <section class="folha" id="folha" role="dialog" aria-modal="true" aria-labelledby="folha-tit" hidden>
   <div class="folha-cab">
-    <h2 id="folha-tit">Meu pedido</h2>
-    <button class="fechar" id="fechar" type="button" aria-label="Fechar">✕</button>
+    <h2 id="folha-tit">Seu pedido</h2>
+    <button class="fechar" type="button" data-fechar aria-label="Fechar">✕</button>
   </div>
   <ul class="itens" id="itens"></ul>
-  <p class="total">Total: <b id="total"></b></p>
+  <dl class="conta" id="conta"></dl>
   <form id="form" class="form" novalidate>
-    <label>Seu nome
-      <input name="nome" autocomplete="name" required maxlength="60" placeholder="Ex.: Maria">
+    <label class="campo">Seu nome
+      <input name="nome" autocomplete="name" required maxlength="60" placeholder="Como devemos te chamar">
     </label>
-    <fieldset>
+    <fieldset class="seg">
       <legend>Como quer receber?</legend>
-      <label class="opc"><input type="radio" name="receber" value="Entrega" checked> Entrega</label>
-      <label class="opc"><input type="radio" name="receber" value="Retirar no local"> Vou buscar</label>
+      <label><input type="radio" name="receber" value="Entrega" checked><span>Entrega</span></label>
+      <label><input type="radio" name="receber" value="Retirar no local"><span>Vou buscar</span></label>
     </fieldset>
-    <label id="campo-end">Endereço de entrega
-      <input name="endereco" autocomplete="street-address" maxlength="160" placeholder="Rua, número, bairro">
+    <label class="campo" id="campo-end">Endereço de entrega
+      <input name="endereco" autocomplete="street-address" maxlength="160" placeholder="Rua, número, bairro e referência">
     </label>
-    <fieldset>
+    <fieldset class="seg">
       <legend>Pagamento</legend>
-      <label class="opc"><input type="radio" name="pag" value="Pix" checked> Pix</label>
-      <label class="opc"><input type="radio" name="pag" value="Dinheiro"> Dinheiro</label>
-      <label class="opc"><input type="radio" name="pag" value="Cartão"> Cartão</label>
+      <label><input type="radio" name="pag" value="Pix" checked><span>Pix</span></label>
+      <label><input type="radio" name="pag" value="Dinheiro"><span>Dinheiro</span></label>
+      <label><input type="radio" name="pag" value="Cartão"><span>Cartão</span></label>
     </fieldset>
-    <label id="campo-troco" hidden>Troco para quanto?
+    <label class="campo" id="campo-troco" hidden>Troco para quanto?
       <input name="troco" inputmode="decimal" maxlength="12" placeholder="Ex.: 50">
     </label>
-    <label>Observação (opcional)
-      <textarea name="obs" rows="2" maxlength="200" placeholder="Ex.: sem cebola"></textarea>
+    <label class="campo">Observação (opcional)
+      <textarea name="obs" rows="2" maxlength="200" placeholder="Ex.: sem cebola no vinagrete"></textarea>
     </label>
     <p class="erro" id="erro" role="alert"></p>
     <button class="enviar" type="submit">
@@ -101,7 +137,18 @@
   </form>
 </section>
 
+<!-- enviado -->
+<section class="folha folha-ok" id="enviado" role="dialog" aria-modal="true" aria-labelledby="ok-tit" hidden>
+  <div class="ok-selo" aria-hidden="true">✓</div>
+  <h2 id="ok-tit">Pedido enviado</h2>
+  <p>Abrimos o WhatsApp com seu pedido pronto. Se ele não abriu, toque no botão abaixo.</p>
+  <a class="enviar" id="ok-zap" target="_blank" rel="noopener">Abrir o WhatsApp</a>
+  <button type="button" class="btn-linha" data-fechar>Voltar ao cardápio</button>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script src="/demo.js"></script>
-<script src="/app.js"></script>
+<script src="/app.js?v=2"></script>
 </body>
 </html>

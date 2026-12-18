@@ -10,12 +10,12 @@
 <meta property="og:title" content="Painel do cardápio">
 <meta property="og:description" content="Área do dono para atualizar o cardápio.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#3a1d12">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#1e1410">
+<link rel="icon" href="/assets/icone-v1.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/painel/painel.css">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/painel/painel.css?v=3">
 <script src="/config.js"></script>
 </head>
 <body>
@@ -23,7 +23,7 @@
 <!-- LOGIN -->
 <section class="login" id="tela-login" hidden>
   <form class="login-caixa" id="form-login" novalidate>
-    <div class="selo" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M20 22v10a4 4 0 0 0 8 0V22M24 22v22M40 22c-4 0-6 5-6 11h6v11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <img class="login-logo" src="/assets/logo-v1.webp" width="96" height="96" alt="">
     <h1>Painel do dono</h1>
     <p class="login-loja" id="login-loja"></p>
     <label>Usuário
@@ -44,22 +44,39 @@
 <!-- PAINEL -->
 <section class="painel" id="tela-painel" hidden>
   <header class="cab">
-    <div>
-      <p class="cab-sobre">Painel do dono</p>
-      <h1 id="cab-nome">Cardápio</h1>
+    <img class="cab-logo" src="/assets/logo-v1.webp" width="44" height="44" alt="">
+    <div class="cab-tit">
+      <h1 id="cab-nome">Painel</h1>
+      <p id="cab-sub">Painel do dono</p>
     </div>
-    <div class="cab-acoes">
-      <a href="/" target="_blank" rel="noopener" class="btn-sec">Ver cardápio</a>
-      <button type="button" class="btn-sec" id="sair">Sair</button>
-    </div>
+    <a href="/" target="_blank" rel="noopener" class="cab-btn" aria-label="Ver o cardápio">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    </a>
+    <button type="button" class="cab-btn" id="sair" aria-label="Sair">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
   </header>
 
-  <nav class="abas-painel" aria-label="Seções">
-    <button type="button" class="ativo" data-aba="cardapio">Cardápio</button>
-    <button type="button" data-aba="pedidos">Pedidos <b class="selo-num" id="selo-pedidos" hidden></b></button>
+  <nav class="menu" aria-label="Seções do painel">
+    <button type="button" class="ativo" data-aba="pedidos">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z M9 8h6M9 12h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span>Pedidos</span><b class="selo-num" id="selo-pedidos" hidden></b>
+    </button>
+    <button type="button" data-aba="caixa">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="10" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 10V5h8v5M9 15h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Caixa</span>
+    </button>
+    <button type="button" data-aba="cardapio">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 4v5a2 2 0 0 0 4 0V4M5 4v16M21 4c-2 0-3 3-3 6h3v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Cardápio</span>
+    </button>
   </nav>
 
-  <section id="aba-pedidos" hidden>
+  <section id="aba-caixa" class="aba" hidden>
+    <div id="caixa"><p class="vazio">Carregando o caixa…</p></div>
+  </section>
+
+  <section id="aba-pedidos" class="aba">
     <div class="auto-box" id="auto-box">
       <button type="button" class="btn-pri" id="btn-auto">🖨 Ligar impressão automática</button>
       <p class="auto-estado" id="auto-estado"></p>
@@ -68,7 +85,7 @@
     <div id="lista-pedidos" class="lista-pedidos"><p class="vazio">Carregando…</p></div>
   </section>
 
-  <div id="aba-cardapio">
+  <div id="aba-cardapio" class="aba" hidden>
   <div class="resumo" id="resumo"></div>
 
   <button type="button" class="btn-add" id="nova">
@@ -144,9 +161,23 @@
   </div>
 </section>
 
+<!-- JANELA DO CAIXA -->
+<section class="janela" id="jan-caixa" role="dialog" aria-modal="true" aria-labelledby="jc-tit" hidden>
+  <form id="form-caixa" novalidate>
+    <div class="jan-cab"><h2 id="jc-tit"></h2><button type="button" class="fechar" data-fechar aria-label="Fechar">✕</button></div>
+    <div id="jc-corpo"></div>
+    <p class="erro" id="jc-erro" role="alert"></p>
+    <div class="jan-pe">
+      <button type="button" class="btn-sec" data-fechar>Cancelar</button>
+      <button type="submit" class="btn-pri" id="jc-ok">Salvar</button>
+    </div>
+  </form>
+</section>
+
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
 <script src="/demo.js"></script>
-<script src="/painel/painel.js"></script>
+<script src="/painel/painel.js?v=2"></script>
+<script src="/painel/caixa.js?v=3"></script>
 </body>
 </html>
