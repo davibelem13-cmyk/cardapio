@@ -245,3 +245,62 @@ input,textarea{font:inherit}
 .pedido-acoes{flex-wrap:wrap}
 .pedido-acoes .btn-pri{white-space:nowrap;padding:12px 14px}
 body{overflow-x:hidden}
+
+/* navegação por dia (pedidos e resumo) */
+.dia-nav{display:flex;align-items:center;gap:8px;margin:12px 16px 8px;background:var(--louca);border:1px solid var(--linha);border-radius:18px;padding:6px}
+#caixa .dia-nav{margin:10px 0 0}
+.dia-nav>button{flex:none;width:44px;height:44px;border:0;border-radius:14px;background:var(--papel);font-size:26px;line-height:1;color:var(--tinta)}
+.dia-nav>button:disabled{opacity:.3}
+.dia-meio{position:relative;flex:1;min-width:0;text-align:center;display:grid;gap:1px;cursor:pointer}
+.dia-meio b{font:600 18px/1.2 var(--tit)}
+.dia-meio small{font-size:12px;color:var(--suave)}
+.dia-meio input[type=date]{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.dia-meio input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.dia-resumo{display:flex;gap:8px;flex-wrap:wrap;margin:0 16px 6px}
+.dia-resumo:empty{display:none}
+.dia-resumo span{background:var(--louca);border:1px solid var(--linha);border-radius:99px;padding:6px 12px;font-size:14px}
+.dia-resumo b{color:var(--vinho)}
+.cx-link{border:0;background:none;padding:0;color:var(--vinho);font-size:12px;text-decoration:underline}
+
+/* caixa: modos e períodos */
+.cx-modo{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--papel2);border-radius:16px;padding:4px;margin-bottom:12px}
+.cx-modo button{border:0;background:none;border-radius:12px;padding:10px 6px;font-weight:700;font-size:15px;color:var(--suave)}
+.cx-modo button.ativo{background:var(--louca);color:var(--tinta);box-shadow:0 2px 8px -4px rgba(30,20,16,.4)}
+.cx-perseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cx-perseg button{border:1.5px solid var(--linha);background:#fff;border-radius:12px;padding:9px;font-weight:700;font-size:15px;color:var(--tinta)}
+.cx-perseg button.ativo{background:var(--barro);border-color:var(--barro);color:var(--ouro2)}
+.cx-per{margin-bottom:12px}
+.cx-acoes{grid-template-columns:repeat(4,1fr)!important}
+.cx-btn{font-size:14px!important;padding:12px 4px!important}
+.cx-reforco span{background:var(--ouro)}
+.cx-movs li.reforco .cx-valor{color:var(--ouro)}
+.cx-formas b.neg{color:#ff9b8f}
+.cx-res .cx-formas b{font-size:15px}
+/* gráfico */
+.cx-graf{display:flex;align-items:flex-end;gap:4px;height:150px;background:var(--louca);border:1px solid var(--linha);border-radius:18px;padding:12px 10px 8px;overflow-x:auto}
+.cx-barra{flex:1 0 18px;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;border:0;background:none;padding:0;color:var(--suave);font:inherit}
+.cx-graf.denso .cx-barra{flex-basis:12px}
+.cx-col{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.cx-col i{display:block;width:70%;max-width:26px;border-radius:6px 6px 2px 2px;background:linear-gradient(var(--ouro),#9c6b1d);min-height:0}
+button.cx-barra:hover .cx-col i{background:var(--vinho)}
+.cx-barra small{font-size:10.5px;line-height:1}
+.cx-graf.denso .cx-barra small{font-size:9px}
+.cx-barra.dom small{color:var(--vinho);font-weight:700}
+/* barras horizontais */
+.cx-bars{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cx-bars li{display:grid;grid-template-columns:92px 1fr auto 38px;align-items:center;gap:8px;background:var(--louca);border:1px solid var(--linha);border-radius:14px;padding:10px 12px;font-size:14.5px}
+.cx-bars i{height:10px;border-radius:99px;background:var(--papel2);overflow:hidden}
+.cx-bars em{display:block;height:100%;border-radius:99px;background:var(--verde)}
+.cx-bars.saida em{background:var(--vinho)}
+.cx-bars b{font-variant-numeric:tabular-nums}
+.cx-bars small{color:var(--suave);text-align:right}
+@media (max-width:380px){.cx-bars li{grid-template-columns:78px 1fr auto}.cx-bars small{display:none}}
+.cx-hist li{padding:0!important}
+.cx-hist button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:10px 12px;font:inherit;color:inherit;border-radius:16px}
+.cx-hist button:hover{background:#fbf6ee}
+.cx-hist i{font-style:normal;font-weight:700}
+.cx-hist i.ok{color:var(--verde)} .cx-hist i.mais{color:var(--ouro)} .cx-hist i.menos{color:var(--perigo)}
+.cx-difsoma{margin:-2px 0 10px;font-weight:700;font-size:14.5px}
+.cx-difsoma.mais{color:var(--ouro)} .cx-difsoma.menos{color:var(--perigo)}
+.cx-h small{margin-left:auto}
+.cx-h small:only-child{margin-left:0}

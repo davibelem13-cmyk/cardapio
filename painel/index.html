@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/painel/painel.css?v=3">
+<link rel="stylesheet" href="/painel/painel.css?v=4">
 <script src="/config.js"></script>
 </head>
 <body>
@@ -81,6 +81,12 @@
       <button type="button" class="btn-pri" id="btn-auto">🖨 Ligar impressão automática</button>
       <p class="auto-estado" id="auto-estado"></p>
     </div>
+    <div class="dia-nav" id="ped-nav">
+      <button type="button" data-ped-dia="-1" aria-label="Dia anterior">‹</button>
+      <label class="dia-meio"><b id="ped-dia-txt">Hoje</b><small>toque para escolher o dia</small><input type="date" id="ped-dia" aria-label="Escolher o dia"></label>
+      <button type="button" data-ped-dia="1" aria-label="Dia seguinte">›</button>
+    </div>
+    <div class="dia-resumo" id="ped-resumo"></div>
     <p class="dica-ped" id="dica-ped"></p>
     <div id="lista-pedidos" class="lista-pedidos"><p class="vazio">Carregando…</p></div>
   </section>
@@ -177,7 +183,7 @@
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
 <script src="/demo.js"></script>
-<script src="/painel/painel.js?v=2"></script>
-<script src="/painel/caixa.js?v=3"></script>
+<script src="/painel/painel.js?v=4"></script>
+<script src="/painel/caixa.js?v=4"></script>
 </body>
 </html>

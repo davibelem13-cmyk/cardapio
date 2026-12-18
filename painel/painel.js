@@ -338,6 +338,35 @@
 
   // ================= pedidos e cupom =================
   var pedidos = [], vistos = null, timerPed = null, abaAtual = 'cardapio';
+  // ---- dia escolhido na aba Pedidos ----
+  function inicioDia(d) { d = new Date(d); d.setHours(0, 0, 0, 0); return d; }
+  function maisDias(d, n) { d = new Date(d); d.setDate(d.getDate() + n); return inicioDia(d); }
+  function isoDia(d) { d = new Date(d); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function nomeDia(d) {
+    var hoje = inicioDia(new Date()), t = inicioDia(d).getTime();
+    var base = new Date(d).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' });
+    if (t === hoje.getTime()) return 'Hoje, ' + base;
+    if (t === maisDias(hoje, -1).getTime()) return 'Ontem, ' + base;
+    return base.charAt(0).toUpperCase() + base.slice(1) + (new Date(d).getFullYear() !== hoje.getFullYear() ? ' de ' + new Date(d).getFullYear() : '');
+  }
+  var diaPed = inicioDia(new Date()), pedidosDia = null, buscandoDia = 0;
+  function ehHoje(d) { return inicioDia(d).getTime() === inicioDia(new Date()).getTime(); }
+  function listaDoDia() {
+    if (ehHoje(diaPed)) { var a = diaPed.getTime(), b = maisDias(diaPed, 1).getTime(); return pedidos.filter(function (p) { var t = new Date(p.criado_em).getTime(); return t >= a && t < b; }); }
+    return pedidosDia || [];
+  }
+  function irParaDiaPed(d) {
+    d = inicioDia(d); if (d > inicioDia(new Date())) d = inicioDia(new Date());
+    diaPed = d; pedidosDia = null; desenharPedidos();
+    if (ehHoje(d)) return;
+    var meu = ++buscandoDia, de = d.toISOString(), ate = maisDias(d, 1).toISOString();
+    var pr = DEMO ? Promise.resolve(JSON.parse(localStorage.getItem('card_demo_pedidos') || '[]').filter(function (p) { return p.criado_em >= de && p.criado_em < ate; }))
+      : api('/rest/v1/card_pedidos?select=*&criado_em=gte.' + encodeURIComponent(de) + '&criado_em=lt.' + encodeURIComponent(ate) + '&order=criado_em.desc&limit=1000');
+    pr.then(function (l) { if (meu !== buscandoDia) return; pedidosDia = l || []; desenharPedidos(); }).catch(tratarErro);
+  }
+  $('#ped-nav').addEventListener('click', function (e) { var b = e.target.closest('[data-ped-dia]'); if (b) irParaDiaPed(maisDias(diaPed, +b.getAttribute('data-ped-dia'))); });
+  $('#ped-dia').addEventListener('change', function (e) { if (e.target.value) { var p = e.target.value.split('-'); irParaDiaPed(new Date(+p[0], p[1] - 1, +p[2])); } });
+
   var COL = 32; // largura do cupom de 58 mm
 
   function ascii(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e\n]/g, '?'); }
@@ -520,10 +549,18 @@
       ? 'Toque em Imprimir: o cupom sai direto na impressora Bluetooth, sem app extra (na primeira vez você escolhe a impressora).'
       : (IOS ? 'Toque em Imprimir: abre a folha de compartilhar com a imagem do cupom. Escolha o app da impressora (ex.: OpenLabel).'
         : 'Toque em Imprimir: abre a impressão do aparelho (precisa de impressora ligada ao computador).');
-    if (!pedidos.length) { $('#lista-pedidos').innerHTML = '<p class="vazio">Ainda não chegou nenhum pedido.</p>'; return; }
-    $('#lista-pedidos').innerHTML = pedidos.map(function (p) {
+    $('#ped-dia-txt').textContent = nomeDia(diaPed);
+    $('#ped-dia').value = isoDia(diaPed); $('#ped-dia').max = isoDia(new Date());
+    $('#ped-nav').querySelector('[data-ped-dia="1"]').disabled = ehHoje(diaPed);
+    var lista = listaDoDia();
+    if (!ehHoje(diaPed) && pedidosDia === null) { $('#ped-resumo').innerHTML = ''; $('#lista-pedidos').innerHTML = '<p class="vazio">Carregando os pedidos do dia…</p>'; return; }
+    var soma = lista.reduce(function (t, p) { return t + (Number(p.total) || 0) + (Number(String(p.taxa || '').replace(',', '.').replace(/[^\d.]/g, '')) || 0); }, 0);
+    var ent = lista.filter(function (p) { return /entrega/i.test(p.tipo); }).length;
+    $('#ped-resumo').innerHTML = lista.length ? '<span><b>' + lista.length + '</b> ' + (lista.length === 1 ? 'pedido' : 'pedidos') + '</span><span><b>' + reais(soma) + '</b> em pedidos</span><span><b>' + ent + '</b> entrega · <b>' + (lista.length - ent) + '</b> retirada</span>' : '';
+    if (!lista.length) { $('#lista-pedidos').innerHTML = '<p class="vazio">' + (ehHoje(diaPed) ? 'Ainda não chegou nenhum pedido hoje.' : 'Nenhum pedido neste dia.') + '</p>'; return; }
+    $('#lista-pedidos').innerHTML = lista.map(function (p) {
       var d = new Date(p.criado_em), hora = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
-      return '<article class="pedido' + (p.impresso ? '' : ' novo') + '"><div class="pedido-topo"><b>Pedido #' + esc(p.numero) + '</b><small>' + esc(d.toLocaleDateString('pt-BR')) + ' ' + hora + '</small></div>' +
+      return '<article class="pedido' + (p.impresso ? '' : ' novo') + '"><div class="pedido-topo"><b>Pedido #' + esc(p.numero) + '</b><small>' + hora + '</small></div>' +
         '<ul>' + (p.itens || []).map(function (i) { return '<li>' + esc(i.q) + 'x ' + esc(i.nome) + '</li>'; }).join('') + '</ul>' +
         '<p class="tot">Total: ' + (p.total != null ? reais(p.total) : '') + (p.total_parcial ? ' + itens a combinar' : '') + '</p>' +
         '<p><b>' + esc(p.cliente) + '</b> · ' + esc(p.tipo) + '</p>' + (p.endereco ? '<p>' + esc(p.endereco) + '</p>' : '') +
