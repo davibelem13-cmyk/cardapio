@@ -304,3 +304,4 @@ button.cx-barra:hover .cx-col i{background:var(--vinho)}
 .cx-difsoma.mais{color:var(--ouro)} .cx-difsoma.menos{color:var(--perigo)}
 .cx-h small{margin-left:auto}
 .cx-h small:only-child{margin-left:0}
+.ordem{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:28px;padding:0 7px;margin-right:8px;border-radius:99px;background:var(--barro);color:var(--ouro2);font:700 14px var(--txt);vertical-align:2px}

@@ -89,7 +89,7 @@
   function pendentes() {
     if (!caixa) return [];
     var desde = inicioDia(caixa.aberto_em).getTime();
-    return P.pedidos().filter(function (p) { return new Date(p.criado_em).getTime() >= desde && !lancado(p.id); });
+    return P.pedidos().filter(function (p) { return new Date(p.criado_em).getTime() >= desde && !lancado(p.id); }).sort(function (a, b) { return new Date(a.criado_em) - new Date(b.criado_em); });
   }
 
   // ---------- desenho ----------

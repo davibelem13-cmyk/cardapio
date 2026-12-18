@@ -552,15 +552,15 @@
     $('#ped-dia-txt').textContent = nomeDia(diaPed);
     $('#ped-dia').value = isoDia(diaPed); $('#ped-dia').max = isoDia(new Date());
     $('#ped-nav').querySelector('[data-ped-dia="1"]').disabled = ehHoje(diaPed);
-    var lista = listaDoDia();
+    var lista = listaDoDia().slice().sort(function (a, b) { return new Date(a.criado_em) - new Date(b.criado_em) || a.numero - b.numero; });
     if (!ehHoje(diaPed) && pedidosDia === null) { $('#ped-resumo').innerHTML = ''; $('#lista-pedidos').innerHTML = '<p class="vazio">Carregando os pedidos do dia…</p>'; return; }
     var soma = lista.reduce(function (t, p) { return t + (Number(p.total) || 0) + (Number(String(p.taxa || '').replace(',', '.').replace(/[^\d.]/g, '')) || 0); }, 0);
     var ent = lista.filter(function (p) { return /entrega/i.test(p.tipo); }).length;
     $('#ped-resumo').innerHTML = lista.length ? '<span><b>' + lista.length + '</b> ' + (lista.length === 1 ? 'pedido' : 'pedidos') + '</span><span><b>' + reais(soma) + '</b> em pedidos</span><span><b>' + ent + '</b> entrega · <b>' + (lista.length - ent) + '</b> retirada</span>' : '';
     if (!lista.length) { $('#lista-pedidos').innerHTML = '<p class="vazio">' + (ehHoje(diaPed) ? 'Ainda não chegou nenhum pedido hoje.' : 'Nenhum pedido neste dia.') + '</p>'; return; }
-    $('#lista-pedidos').innerHTML = lista.map(function (p) {
+    $('#lista-pedidos').innerHTML = lista.map(function (p, n) {
       var d = new Date(p.criado_em), hora = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
-      return '<article class="pedido' + (p.impresso ? '' : ' novo') + '"><div class="pedido-topo"><b>Pedido #' + esc(p.numero) + '</b><small>' + hora + '</small></div>' +
+      return '<article class="pedido' + (p.impresso ? '' : ' novo') + '"><div class="pedido-topo"><b><span class="ordem">' + (n + 1) + 'º</span>Pedido #' + esc(p.numero) + '</b><small>chegou às ' + hora + '</small></div>' +
         '<ul>' + (p.itens || []).map(function (i) { return '<li>' + esc(i.q) + 'x ' + esc(i.nome) + '</li>'; }).join('') + '</ul>' +
         '<p class="tot">Total: ' + (p.total != null ? reais(p.total) : '') + (p.total_parcial ? ' + itens a combinar' : '') + '</p>' +
         '<p><b>' + esc(p.cliente) + '</b> · ' + esc(p.tipo) + '</p>' + (p.endereco ? '<p>' + esc(p.endereco) + '</p>' : '') +
