@@ -11,5 +11,6 @@ window.CONFIG = {
   categorias: ['Feijões', 'Arroz e massas', 'Carnes', 'Aves e peixe', 'Acompanhamentos', 'Saladas'],
   supabaseUrl: 'https://txwdnzwedtmgbrkkllwz.supabase.co',
   supabaseKey: 'sb_publishable_dXltVGAJVkThz8HwrGDOCA_kZ5Dgtjl',
+  pixOnline: true,                 // Pix pago no próprio site (Mercado Pago). false = Pix combinado no WhatsApp
   loginDominio: 'cardapio.local'    // usuário "dono" vira dono@cardapio.local
 };

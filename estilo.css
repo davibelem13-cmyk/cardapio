@@ -187,3 +187,22 @@ button{font:inherit;color:inherit;cursor:pointer}
   padding:11px 18px;border-radius:99px;font-weight:700;font-size:15px;box-shadow:var(--sombra);transition:transform .3s;max-width:calc(100% - 32px)}
 .toast:not(.ver){visibility:hidden;transition:transform .3s,visibility 0s .3s}
 .toast.ver{transform:translate(-50%,0)}
+
+/* ---------- Pix (Mercado Pago) ---------- */
+.pag-dica{margin:-4px 0 0;font-size:14.5px;color:var(--fumaca)}
+.folha-pix{text-align:center}
+.folha-pix h2{margin:4px 0 2px}
+.pix-valor{margin:0 0 12px;color:var(--fumaca)}
+.pix-valor b{color:var(--tinta);font-size:22px}
+.pix-qr{width:220px;height:220px;margin:0 auto 12px;border:1.5px solid var(--risco);border-radius:14px;background:#fff;padding:8px;image-rendering:pixelated}
+.pix-qr:not([src]){display:none}
+.pix-passo{margin:0 auto 10px;max-width:36ch;font-size:15px;color:var(--fumaca)}
+.pix-codigo{display:block;width:100%;resize:none;border:1.5px solid var(--risco);border-radius:12px;padding:10px;font:13px/1.35 ui-monospace,Menlo,Consolas,monospace;color:var(--tinta);background:var(--linho);word-break:break-all}
+.pix-copiar{display:block;width:100%;flex:none;margin-top:10px}
+.pix-espera{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 4px;font-weight:700}
+.pix-espera.ruim{color:var(--brasa)}
+.pix-roda{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--risco);border-top-color:var(--zap);animation:pixgira .9s linear infinite}
+.pix-espera.ruim .pix-roda{display:none}
+@keyframes pixgira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.pix-roda{animation-duration:3s}}
+.enviar:disabled{opacity:.6}

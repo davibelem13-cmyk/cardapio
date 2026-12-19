@@ -144,8 +144,9 @@
     document.body.style.overflow = 'hidden';
     var f = $('#' + id).querySelector('[data-fechar]'); if (f) f.focus();
   }
-  function fechar() {
+  function fechar(forca) {
     if (!aberto) return;
+    if (aberto === 'pix' && forca !== true) return; // a tela do Pix só fecha pelos botões dela
     $('#' + aberto).hidden = true; aberto = null;
     $('#fundo').hidden = true; $('#barra').classList.remove('escondida');
     document.body.style.overflow = '';
@@ -190,6 +191,7 @@
     if (entrega && C.taxaEntrega) h += '<dt>Taxa de entrega</dt><dd>' + esc(C.taxaEntrega) + '</dd>';
     h += '<dt class="tot">Total</dt><dd class="tot">' + reais(s.t + taxa) + (s.semPreco ? ' +' : '') + '</dd>';
     $('#conta').innerHTML = h;
+    if (typeof atualizarPag === 'function') atualizarPag();
   }
 
   // ---------- eventos ----------
@@ -254,7 +256,108 @@
     $('#campo-end').hidden = form.receber.value !== 'Entrega';
     $('#campo-troco').hidden = form.pag.value !== 'Dinheiro';
     desenharFolha();
+    atualizarPag();
   });
+
+  // ---------- Pix pelo Mercado Pago ----------
+  var FUNC_PIX = C.supabaseUrl + '/functions/v1/card-pix';
+  var PIX = null, tPix = null, pixCorrendo = false;
+  function pixOnline(s) { return !!C.pixOnline && form.pag.value === 'Pix' && !s.semPreco && s.t > 0; }
+  function atualizarPag() {
+    var s = totais(), d = $('#pag-dica'), on = pixOnline(s);
+    if (form.pag.value === 'Pix' && C.pixOnline) {
+      d.hidden = false;
+      d.textContent = on ? 'Você paga o Pix aqui no site e o pedido vai pago pro WhatsApp.'
+        : 'Como tem prato com preço a combinar, o Pix é combinado no WhatsApp.';
+    } else d.hidden = true;
+    $('#btn-enviar-txt').textContent = on ? 'Pagar com Pix · ' + reais(s.t + (form.receber.value === 'Entrega' ? taxaNum() : 0)) : 'Enviar pedido no WhatsApp';
+  }
+  function pixGuardar() { try { if (PIX) localStorage.setItem('card_pix', JSON.stringify(PIX)); else localStorage.removeItem('card_pix'); } catch (e) {} }
+  function chamarPix(corpo) {
+    return fetch(FUNC_PIX, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.supabaseKey },
+      body: JSON.stringify(corpo)
+    }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw d; return d; }); });
+  }
+  var ERROS_PIX = {
+    sem_preco: 'Tem prato sem preço no pedido. Escolha outra forma de pagamento ou combine no WhatsApp.',
+    indisponivel: 'Algum prato acabou de sair do cardápio. Atualize a página e confira o pedido.',
+    muitos: 'Muita gente pagando agora. Tente de novo em um minuto.'
+  };
+  function criarPix(dados, linhas) {
+    var btn = $('#btn-enviar'), erro = $('#erro');
+    btn.disabled = true; erro.textContent = 'Gerando o Pix…';
+    var pr = DEMO ? new Promise(function (ok) { setTimeout(function () { ok({ id: 'demo', token: 'demo', valor: dados.valor, qr_code: '00020126580014br.gov.bcb.pix0136pix-de-demonstracao5204000053039865802BR6304DEMO', qr_code_base64: '' }); }, 600); })
+      : chamarPix({ acao: 'criar', pedido: dados.envio });
+    pr.then(function (d) {
+      erro.textContent = '';
+      PIX = { id: d.id, token: d.token, valor: d.valor, qr: d.qr_code, img: d.qr_code_base64, linhas: linhas, demo: DEMO ? dados.demo : null, criado: Date.now() };
+      pixGuardar(); mostrarPix(); vigiarPix();
+    }).catch(function (d) {
+      erro.textContent = (d && ERROS_PIX[d.erro]) || 'Não consegui gerar o Pix agora. Tente de novo ou escolha outra forma de pagamento.';
+    }).then(function () { btn.disabled = false; });
+  }
+  function mostrarPix() {
+    $('#pix-pagar').hidden = false; $('#pix-pago').hidden = true;
+    $('#pix-valor').textContent = reais(PIX.valor);
+    var img = $('#pix-qr');
+    if (PIX.img && /^[A-Za-z0-9+/=]+$/.test(PIX.img)) img.src = 'data:image/png;base64,' + PIX.img; else img.removeAttribute('src');
+    $('#pix-codigo').value = PIX.qr || '';
+    var e = $('#pix-espera'); e.classList.remove('ruim'); e.lastChild.textContent = 'Esperando o pagamento…';
+    abrir('pix');
+  }
+  function checarPix() {
+    if (!PIX || pixCorrendo) return Promise.resolve();
+    if (PIX.demo) return Promise.resolve(Date.now() - PIX.criado > 6000 ? pixPago(null) : null);
+    pixCorrendo = true;
+    return chamarPix({ acao: 'status', id: PIX.id, token: PIX.token }).then(function (d) {
+      if (d.status === 'pago') pixPago(d.numero);
+      else if (d.status === 'expirado' || d.status === 'falhou') pixRuim('Esse Pix expirou. Volte e gere outro.');
+    }).catch(function (d) {
+      if (d && d.erro === 'nao_achei') { PIX = null; pixGuardar(); pixRuim('Não achei esse Pix. Volte e gere outro.'); }
+    }).then(function () { pixCorrendo = false; });
+  }
+  function vigiarPix() {
+    clearInterval(tPix);
+    tPix = setInterval(function () {
+      if (!PIX) { clearInterval(tPix); return; }
+      if (Date.now() - PIX.criado > 35 * 60000) { clearInterval(tPix); pixRuim('Esse Pix expirou. Volte e gere outro.'); return; }
+      if (!document.hidden) checarPix();
+    }, 4000);
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && PIX) checarPix(); });
+  function pixRuim(msg) { var e = $('#pix-espera'); e.classList.add('ruim'); e.lastChild.textContent = msg; clearInterval(tPix); }
+  function pixPago(numero) {
+    if (!PIX) return;
+    clearInterval(tPix);
+    var L = PIX.linhas.slice();
+    L.push('Pagamento: Pix PAGO pelo site ✅' + (numero ? ' (pedido #' + numero + ')' : ''));
+    if (PIX.demo) salvarPedido(PIX.demo);
+    var link = 'https://wa.me/' + zap + '?text=' + encodeURIComponent(L.join('\n'));
+    PIX = null; pixGuardar();
+    sacola = {}; salvarSacola(); atualizarBarra(false); desenhar();
+    $('#pix-zap').href = link;
+    $('#pix-pago-txt').textContent = 'Recebemos seu Pix' + (numero ? ' do pedido #' + numero : '') + '. Agora envie o pedido no WhatsApp para a gente começar a preparar.';
+    $('#pix-pagar').hidden = true; $('#pix-pago').hidden = false;
+    if (aberto !== 'pix') abrir('pix');
+    $('#pix-zap').focus();
+  }
+  $('#pix-copiar').addEventListener('click', function () {
+    var t = $('#pix-codigo');
+    var ok = function () { toast('Código Pix copiado'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(ok, function () { t.select(); document.execCommand('copy'); ok(); });
+    else { t.select(); document.execCommand('copy'); ok(); }
+  });
+  $('#pix-voltar').addEventListener('click', function () {
+    // confere uma última vez antes de largar (vai que já pagou)
+    checarPix().then(function () {
+      if (!$('#pix-pago').hidden) return;
+      clearInterval(tPix); PIX = null; pixGuardar();
+      fechar(true); desenharFolha(); abrir('folha');
+    });
+  });
+  $('#pix-zap').addEventListener('click', function () { setTimeout(function () { fechar(true); }, 300); });
+  $('#pix-fim').addEventListener('click', function () { fechar(true); });
 
   // guarda o pedido para o painel (se falhar, o WhatsApp segue normal)
   function salvarPedido(p) {
@@ -287,6 +390,19 @@
     L.push('', 'Nome: ' + nome);
     L.push(entrega ? 'Entregar em: ' + end : 'Vou buscar no local');
     var pag = form.pag.value;
+    if (pixOnline(s)) {
+      try { localStorage.setItem('card_cliente', JSON.stringify({ nome: nome, endereco: end })); } catch (er) {}
+      if (form.obs.value.trim()) L.push('Obs.: ' + form.obs.value.trim());
+      criarPix({
+        valor: s.t + (entrega ? taxaNum() : 0),
+        envio: { cliente: nome, tipo: entrega ? 'Entrega' : 'Retirada', endereco: entrega ? end : '', obs: form.obs.value.trim(),
+          itens: s.it.map(function (x) { return { id: x.c.id, q: x.q }; }) },
+        demo: { cliente: nome, tipo: entrega ? 'Entrega' : 'Retirada', endereco: entrega ? end : '', pagamento: 'Pix pago no site', obs: form.obs.value.trim(),
+          taxa: entrega ? (C.taxaEntrega || '') : '', total: s.t, parcial: false, itens: s.it.map(function (x) { return { q: x.q, nome: x.c.nome, preco: x.c.preco }; }) }
+      }, L);
+      return;
+    }
+    if (pag === 'Pix' && C.pixOnline) pag = 'Pix (combinar no WhatsApp)';
     if (pag === 'Dinheiro' && form.troco.value.trim()) pag += ' (troco para R$ ' + form.troco.value.trim() + ')';
     L.push('Pagamento: ' + pag);
     if (form.obs.value.trim()) L.push('Obs.: ' + form.obs.value.trim());
@@ -318,6 +434,10 @@
   carregar().then(function (l) {
     comidas = l || [];
     Object.keys(sacola).forEach(function (id) { if (!achar(id)) delete sacola[id]; });
-    salvarSacola(); desenhar(); atualizarBarra(false);
+    salvarSacola(); desenhar(); atualizarBarra(false); atualizarPag();
+    // Pix que ficou aberto (a página recarregou enquanto a pessoa pagava no banco)
+    try { PIX = JSON.parse(localStorage.getItem('card_pix') || 'null'); } catch (e) { PIX = null; }
+    if (PIX && Date.now() - PIX.criado < 35 * 60000) { mostrarPix(); vigiarPix(); checarPix(); }
+    else { PIX = null; pixGuardar(); }
   });
 })();
