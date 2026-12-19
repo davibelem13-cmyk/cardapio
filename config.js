@@ -9,8 +9,8 @@ window.CONFIG = {
   acompanha: '',                    // ex.: 'arroz, feijão e salada' (aparece numa faixa; vazio esconde)
   // ordem das categorias no cardápio (as que não estiverem aqui vão no fim)
   categorias: ['Feijões', 'Arroz e massas', 'Carnes', 'Aves e peixe', 'Acompanhamentos', 'Saladas'],
-  supabaseUrl: 'https://txwdnzwedtmgbrkkllwz.supabase.co',
-  supabaseKey: 'sb_publishable_dXltVGAJVkThz8HwrGDOCA_kZ5Dgtjl',
+  supabaseUrl: 'https://wlthdwjoxmsaifydoggt.supabase.co',
+  supabaseKey: 'sb_publishable_2ac0ety1GToPD8NnkU-3Xg_TB7s6QYQ',
   pixOnline: true,                 // Pix pago no próprio site (Mercado Pago). false = Pix combinado no WhatsApp
   loginDominio: 'cardapio.local'    // usuário "dono" vira dono@cardapio.local
 };

@@ -11,5 +11,5 @@ Site estático (sem build). Dados do restaurante em `config.js`.
 - O servidor é a função `card-pix` do Supabase (`supabase/functions/card-pix`). O preço é sempre conferido no banco.
 - A cobrança fica na tabela `card_pix`; o pedido só entra em `card_pedidos` (e no painel) depois de pago.
 - Segredos da função (Supabase > Edge Functions > Secrets): `MP_ACCESS_TOKEN` (token da conta Mercado Pago da dona), `MP_TESTE=1` só nos testes.
-- Aviso automático do Mercado Pago (opcional): no painel do Mercado Pago, Webhooks, tópico Order, URL `https://txwdnzwedtmgbrkkllwz.supabase.co/functions/v1/card-pix?aviso=1`.
+- Aviso automático do Mercado Pago (opcional): no painel do Mercado Pago, Webhooks, tópico Order, URL `https://wlthdwjoxmsaifydoggt.supabase.co/functions/v1/card-pix?aviso=1`.
 - Teste sem banco: `/?demo` simula o Pix e aprova em alguns segundos.
