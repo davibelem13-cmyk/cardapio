@@ -124,6 +124,18 @@ async function criar(req: Request, p: any) {
   });
 }
 
+// ---------- venda paga entra sozinha no caixa aberto (se houver) ----------
+async function lancarNoCaixa(numero: number, linha: any) {
+  const [cx] = await db("/rest/v1/card_caixas?select=id&fechado_em=is.null&limit=1");
+  if (!cx) return;
+  const [ped] = await db("/rest/v1/card_pedidos?select=id&numero=eq." + Number(numero));
+  if (!ped) return;
+  await db("/rest/v1/card_caixa_mov", { method: "POST", json: {
+    caixa_id: cx.id, tipo: "entrada", forma: "Pix", categoria: null, pedido_id: ped.id,
+    descricao: limpa("Pedido #" + numero + " · " + (linha.pedido?.cliente || "") + " (Pix no site)", 120), valor: Number(linha.valor),
+  } });
+}
+
 // ---------- conferir no Mercado Pago e gravar o pedido quando pagar ----------
 async function conferir(linha: any) {
   if (linha.status === "pago" || !linha.mp_order_id) return linha;
@@ -139,6 +151,7 @@ async function conferir(linha: any) {
     if (ganhou.length) {
       const numero = await db("/rest/v1/rpc/card_criar_pedido", { method: "POST", json: { p: linha.pedido } });
       await db("/rest/v1/card_pix?id=eq." + linha.id, { method: "PATCH", json: { pedido_numero: numero } });
+      await lancarNoCaixa(numero, linha).catch((e) => console.error("caixa", (e as Error).message));
       return { ...linha, status: "pago", pedido_numero: numero };
     }
     const [atual] = await db("/rest/v1/card_pix?select=*&id=eq." + linha.id);
