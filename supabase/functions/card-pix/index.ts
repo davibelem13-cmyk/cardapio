@@ -102,11 +102,11 @@ async function criar(req: Request, p: any) {
     order = await mp("/v1/orders", {
       method: "POST", idem: linha.id,
       body: {
-        type: "online", processing_mode: "automatic",
+        type: "online", ...(teste ? {} : { processing_mode: "automatic" }),
         external_reference: linha.id,
         total_amount: dinheiro(valor),
-        transactions: { payments: [{ amount: dinheiro(valor), payment_method: { id: "pix", type: "bank_transfer" }, expiration_time: "PT30M" }] },
-        payer: { email: Deno.env.get("MP_PAYER_EMAIL") || ("pedido-" + linha.id.slice(0, 8) + "@example.com"), first_name: teste ? "APRO" : cliente.split(" ")[0].slice(0, 30) },
+        transactions: { payments: [{ amount: dinheiro(valor), payment_method: { id: "pix", type: "bank_transfer" }, ...(teste ? {} : { expiration_time: "PT30M" }) }] },
+        payer: { email: teste ? "test_payer@example.com" : (Deno.env.get("MP_PAYER_EMAIL") || ("pedido-" + linha.id.slice(0, 8) + "@example.com")), first_name: teste ? "APRO" : cliente.split(" ")[0].slice(0, 30) },
       },
     });
   } catch (e) {
