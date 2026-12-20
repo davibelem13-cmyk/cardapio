@@ -7,7 +7,7 @@
 //   MP_ACCESS_TOKEN  token do Mercado Pago da dona (de teste ou de produção)
 //   MP_TESTE=1       só enquanto testa com token de teste (aprova o Pix sozinho)
 //   MP_PAYER_EMAIL   opcional: e-mail usado como pagador
-const TAXA_ENTREGA = 2.0; // igual ao config.js (taxaEntrega)
+const TAXA_ENTREGA = 0; // igual ao config.js (taxaEntrega); sem taxa por enquanto (era 2.0)
 const ORIGENS = [/^https:\/\/cardapio-sabordacasa\.vercel\.app$/, /^https:\/\/cardapio-sabor-da-casa[a-z0-9-]*\.vercel\.app$/, /^http:\/\/localhost(:\d+)?$/];
 
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
@@ -91,7 +91,7 @@ async function criar(req: Request, p: any) {
   const pedido = {
     cliente, tipo: entrega ? "Entrega" : "Retirada", endereco,
     pagamento: "Pix pago no site", obs: limpa(p.obs, 200),
-    taxa: entrega ? "R$ " + dinheiro(TAXA_ENTREGA).replace(".", ",") : "",
+    taxa: entrega && TAXA_ENTREGA ? "R$ " + dinheiro(TAXA_ENTREGA).replace(".", ",") : "",
     total: Math.round(pratos * 100) / 100, parcial: false, itens: linhas,
   };
   const [linha] = await db("/rest/v1/card_pix", { method: "POST", json: { valor, pedido }, prefer: "return=representation" });
