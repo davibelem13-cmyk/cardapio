@@ -492,7 +492,7 @@
     function prox() {
       if (i >= bytes.length) return Promise.resolve();
       var pedaco = bytes.slice(i, i + 100); i += 100;
-      var w = sem ? ch.writeValueWithoutResponse(pedaco) : ch.writeValue(pedaco);
+      var w = (sem && ch.writeValueWithoutResponse) ? ch.writeValueWithoutResponse(pedaco) : ch.writeValue(pedaco);
       return w.then(function () { return new Promise(function (r) { setTimeout(r, 30); }); }).then(prox);
     }
     return prox();
@@ -534,7 +534,7 @@
     var b = $('#btn-auto');
     if (!navigator.bluetooth) {
       b.hidden = true;
-      estadoAuto(ANDROID ? 'Impressão automática precisa do navegador Chrome. Abra o painel no Chrome.' : 'Impressão automática só funciona no Android com Chrome. No iPhone, use o botão Imprimir de cada pedido e escolha o app da impressora.', '');
+      estadoAuto(ANDROID ? 'Impressão automática precisa do navegador Chrome. Abra o painel no Chrome.' : (IOS ? 'No iPhone, abra este painel no app grátis Bluefy (App Store) para imprimir direto e ligar a impressão automática.' : 'Impressão automática precisa do Chrome no Android ou do app Bluefy no iPhone.'), '');
       return;
     }
     b.addEventListener('click', ligarAuto);
@@ -545,9 +545,9 @@
     var novos = pedidos.filter(function (p) { return !p.impresso; }).length;
     var selo = $('#selo-pedidos'); selo.hidden = !novos; selo.textContent = novos;
     document.title = (novos ? '(' + novos + ') ' : '') + 'Painel do cardápio';
-    $('#dica-ped').textContent = ANDROID
+    $('#dica-ped').textContent = navigator.bluetooth
       ? 'Toque em Imprimir: o cupom sai direto na impressora Bluetooth, sem app extra (na primeira vez você escolhe a impressora).'
-      : (IOS ? 'Toque em Imprimir: abre a folha de compartilhar com a imagem do cupom. Escolha o app da impressora (ex.: OpenLabel).'
+      : (IOS ? 'No iPhone, para o cupom sair direto na impressora, abra este painel no app grátis Bluefy (App Store). No Safari, Imprimir abre a imagem do cupom para compartilhar.'
         : 'Toque em Imprimir: abre a impressão do aparelho (precisa de impressora ligada ao computador).');
     $('#ped-dia-txt').textContent = nomeDia(diaPed);
     $('#ped-dia').value = isoDia(diaPed); $('#ped-dia').max = isoDia(new Date());
