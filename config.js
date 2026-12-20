@@ -2,7 +2,7 @@
 window.CONFIG = {
   nome: 'Feijoada da Creuza',       // do cardápio antigo do restaurante
   subtitulo: 'Sabor caseiro que conquista!',
-  whatsapp: '5587988581501',     // 87 98858-1501 (do cardápio antigo): DDI + DDD + número
+  whatsapp: '5587991704414',     // provisório: celular do David (o da Creuza é 5587988581501)
   horario: '',                      // ainda não informado: ex.: 'Almoço: seg a sáb, 11h às 14h'
   endereco: '',                     // ex.: 'Rua tal, 123, Centro'
   taxaEntrega: '',                  // sem taxa por enquanto (era 'R$ 2,00')
