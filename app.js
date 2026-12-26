@@ -161,7 +161,8 @@
     var tem = {};
     m.it.forEach(function (x) { var g = grupo(achar(x)); if (g) tem[g.id] = 1; });
     var f = GRUPOS.filter(function (g) { return !tem[g.id]; }).map(function (g) { return g.nome; });
-    if (!m.it.some(function (x) { var c = achar(x); return ehCarne(c) || ehFeij(c); })) f.push('carne');
+    var cs = m.it.map(achar), carnes = cs.filter(ehCarne).length;
+    if (!cs.some(ehFeij) && carnes < INCLUSAS) f.push(carnes ? 'mais ' + (INCLUSAS - carnes) + ' carne' : INCLUSAS + ' carnes');
     return f;
   }
   function juntar(l) { return l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : l[0]; }
