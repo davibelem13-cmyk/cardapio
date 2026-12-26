@@ -102,11 +102,12 @@ async function criar(req: Request, p: any) {
     const tam = TAMANHOS[Number(m.tam)];
     const cs = [...new Set<string>(m.itens.map(String))].map((id) => porId[id]);
     const carnes = cs.filter(ehCarne).length;
-    if (cs.some(ehFeijoada) && carnes) return json(req, { erro: "feijoada_carne" }, 400);
+    const ehLas = (c: any) => semAcento(c.nome).includes("lasanha");
+    const esp = cs.filter((c) => ehFeijoada(c) || ehLas(c));
     // feijoada e lasanha só na marmita mais cara
-    if (Number(m.tam) !== TAMANHOS.length - 1 && cs.some((c) => ehFeijoada(c) || semAcento(c.nome).includes("lasanha"))) return json(req, { erro: "so_grande" }, 400);
-    // lasanha só vai com arroz e vinagrete
-    if (cs.some((c) => semAcento(c.nome).includes("lasanha")) && cs.some((c) => !semAcento(c.nome).includes("lasanha") && grupo(c) !== "arroz" && !semAcento(c.nome).includes("vinagrete"))) return json(req, { erro: "lasanha" }, 400);
+    if (esp.length && Number(m.tam) !== TAMANHOS.length - 1) return json(req, { erro: "so_grande" }, 400);
+    // feijoada e lasanha só vão com arroz e vinagrete (e não juntas)
+    if (esp.length && (esp.length > 1 || cs.some((c) => !esp.includes(c) && grupo(c) !== "arroz" && !semAcento(c.nome).includes("vinagrete")))) return json(req, { erro: ehFeijoada(esp[0]) ? "feijoada_carne" : "lasanha" }, 400);
     const gs = cs.map(grupo).filter(Boolean);
     if (new Set(gs).size !== gs.length) return json(req, { erro: "limite" }, 400);
     const extras = Math.max(0, carnes - CARNES_INCLUSAS);
