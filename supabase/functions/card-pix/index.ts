@@ -103,6 +103,8 @@ async function criar(req: Request, p: any) {
     const cs = [...new Set<string>(m.itens.map(String))].map((id) => porId[id]);
     const carnes = cs.filter(ehCarne).length;
     if (cs.some(ehFeijoada) && carnes) return json(req, { erro: "feijoada_carne" }, 400);
+    // feijoada e lasanha só na marmita mais cara
+    if (Number(m.tam) !== TAMANHOS.length - 1 && cs.some((c) => ehFeijoada(c) || semAcento(c.nome).includes("lasanha"))) return json(req, { erro: "so_grande" }, 400);
     // lasanha só vai com arroz e salada
     if (cs.some((c) => semAcento(c.nome).includes("lasanha")) && cs.some((c) => !semAcento(c.nome).includes("lasanha") && grupo(c) !== "arroz" && c.categoria !== "Saladas")) return json(req, { erro: "lasanha" }, 400);
     const gs = cs.map(grupo).filter(Boolean);
