@@ -157,10 +157,20 @@
       }).join('') + '</div>' +
       '<p class="montar-resumo" id="montar-resumo">' + resumoM(k) + '</p></section>';
   }
+  function falta(m) {
+    var tem = {};
+    m.it.forEach(function (x) { var g = grupo(achar(x)); if (g) tem[g.id] = 1; });
+    var f = GRUPOS.filter(function (g) { return !tem[g.id]; }).map(function (g) { return g.nome; });
+    if (!m.it.some(function (x) { var c = achar(x); return ehCarne(c) || ehFeij(c); })) f.push('carne');
+    return f;
+  }
+  function juntar(l) { return l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : l[0]; }
   function resumoM(k) {
     if (!k.cs.length) return 'Nenhum prato ainda.';
     var carne = k.carnes ? ' · Carnes: ' + Math.min(k.carnes, INCLUSAS) + ' de ' + INCLUSAS + ' inclusas' + (k.extras ? ' + ' + k.extras + ' extra (' + reais(k.extras * EXTRA) + ')' : '') : '';
-    return k.cs.length + (k.cs.length > 1 ? ' pratos' : ' prato') + carne + ' · <b>' + reais(k.preco) + '</b>';
+    var f = falta(atual());
+    return k.cs.length + (k.cs.length > 1 ? ' pratos' : ' prato') + carne + ' · <b>' + reais(k.preco) + '</b>' +
+      (f.length ? '<span class="falta">Ainda pode escolher: ' + esc(juntar(f)) + '</span>' : '<span class="falta ok">Marmita completa ✓</span>');
   }
   function repintar() {
     document.querySelectorAll('.prato').forEach(function (el) { el.querySelector('.acao').innerHTML = botao(el.getAttribute('data-id')); });
@@ -239,7 +249,7 @@
     $('#det-nome').textContent = c.nome;
     $('#det-desc').textContent = c.descricao || '';
     $('#det-desc').hidden = !c.descricao;
-    $('#det-preco').textContent = ehCarne(c) ? INCLUSAS + ' carnes já vêm na marmita · cada extra ' + reais(EXTRA) : (ehFeij(c) ? 'Feijoada não leva carne junto na marmita' : '');
+    $('#det-preco').textContent = ehCarne(c) ? INCLUSAS + ' carnes inclusas · cada carne a mais + ' + reais(EXTRA) : (ehFeij(c) ? 'Feijoada não leva carne junto na marmita' : '');
     $('#det-preco').hidden = !$('#det-preco').textContent;
     pintarDet();
     abrir('detalhe');
@@ -265,6 +275,7 @@
           return '<button type="button" role="radio" aria-checked="' + (m.tam === j) + '" data-tam="' + i + ':' + j + '">' + esc(t.nome) + ' ' + reais(t.preco) + '</button>';
         }).join('') + '</div>' +
         '<p class="marm-itens">' + k.cs.map(function (c) { return esc(c.nome); }).join(', ') + '</p>' +
+        (falta(m).length ? '<p class="marm-falta">Ainda pode escolher: ' + esc(juntar(falta(m))) + '</p>' : '') +
         (k.extras ? '<p class="marm-extra">' + k.extras + (k.extras > 1 ? ' carnes extras' : ' carne extra') + ' · + ' + reais(k.extras * EXTRA) + '</p>' : '') +
         '<div class="marm-acoes"><button type="button" class="btn-linha" data-edita="' + i + '">Mudar pratos</button><button type="button" class="btn-linha" data-remove="' + i + '">Tirar marmita</button></div></li>';
     }).join('') + '<li class="marm-nova"><button type="button" class="btn-ouro" data-nova>+ Montar outra marmita</button></li>';

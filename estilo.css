@@ -241,3 +241,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .acao{display:flex;align-items:center;gap:6px}
 .extra-tag{font-size:13px;font-weight:800;color:var(--brasa);background:#fbe9e4;border-radius:99px;padding:3px 8px;white-space:nowrap}
 .cat-cab span.nota-carne{color:var(--brasa);font-weight:700}
+.montar-resumo .falta{display:block;margin-top:4px;color:var(--ouro-claro);font-size:14.5px}
+.montar-resumo .falta.ok{color:#8fd4a8}
+.marm-falta{margin:4px 0 0;color:var(--fumaca);font-size:14px}
