@@ -61,26 +61,45 @@ const limpa = (s: unknown, n: number) => String(s ?? "").replace(/[\u0000-\u001f
 const dinheiro = (v: number) => (Math.round(v * 100) / 100).toFixed(2);
 
 // ---------- criar ----------
+// ---------- marmitas (igual ao config.js do site) ----------
+const TAMANHOS = [{ nome: "Pequena", preco: 20 }, { nome: "Grande", preco: 25 }];
+const CARNES_INCLUSAS = 2, CARNE_EXTRA = 5;
+const CATS_CARNE = ["Carnes", "Aves e peixe"];
+const semAcento = (t: string) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const ehFeijoada = (c: any) => semAcento(c.nome).includes("feijoada");
+const ehCarne = (c: any) => CATS_CARNE.includes(c.categoria);
+
 async function criar(req: Request, p: any) {
-  const itens = Array.isArray(p?.itens) ? p.itens : [];
-  if (itens.length < 1 || itens.length > 40) return json(req, { erro: "itens" }, 400);
-  const qtd: Record<string, number> = {};
-  for (const it of itens) {
-    const id = String(it?.id || ""), q = Number(it?.q);
-    if (!/^[0-9a-f-]{36}$/i.test(id) || !Number.isInteger(q) || q < 1 || q > 99) return json(req, { erro: "item" }, 400);
-    qtd[id] = (qtd[id] || 0) + q;
+  const marmitas = Array.isArray(p?.marmitas) ? p.marmitas : [];
+  if (marmitas.length < 1 || marmitas.length > 20) return json(req, { erro: "itens" }, 400);
+  const todos = new Set<string>();
+  for (const m of marmitas) {
+    const t = Number(m?.tam), itens = Array.isArray(m?.itens) ? m.itens : [];
+    if (!(t in TAMANHOS) || itens.length < 1 || itens.length > 15) return json(req, { erro: "item" }, 400);
+    for (const id of itens) { if (!/^[0-9a-f-]{36}$/i.test(String(id))) return json(req, { erro: "item" }, 400); todos.add(String(id)); }
   }
   const cliente = limpa(p.cliente, 60), entrega = p.tipo === "Entrega", endereco = entrega ? limpa(p.endereco, 160) : "";
   if (!cliente) return json(req, { erro: "nome" }, 400);
   if (entrega && !endereco) return json(req, { erro: "endereco" }, 400);
 
-  // preço vem do banco, nunca do navegador
-  const ids = Object.keys(qtd);
-  const comidas = await db("/rest/v1/card_comidas?select=id,nome,preco&disponivel=eq.true&id=in.(" + ids.join(",") + ")");
+  // preço vem das regras daqui, nunca do navegador
+  const ids = [...todos];
+  const comidas = await db("/rest/v1/card_comidas?select=id,nome,categoria&disponivel=eq.true&id=in.(" + ids.join(",") + ")");
   if (comidas.length !== ids.length) return json(req, { erro: "indisponivel" }, 409);
-  if (comidas.some((c: any) => c.preco == null)) return json(req, { erro: "sem_preco" }, 409);
+  const porId: Record<string, any> = {};
+  comidas.forEach((c: any) => { porId[c.id] = c; });
   let pratos = 0;
-  const linhas = comidas.map((c: any) => { pratos += Number(c.preco) * qtd[c.id]; return { q: qtd[c.id], nome: c.nome, preco: Number(c.preco) }; });
+  const linhas: any[] = [];
+  for (const m of marmitas) {
+    const tam = TAMANHOS[Number(m.tam)];
+    const cs = [...new Set<string>(m.itens.map(String))].map((id) => porId[id]);
+    const carnes = cs.filter(ehCarne).length;
+    if (cs.some(ehFeijoada) && carnes) return json(req, { erro: "feijoada_carne" }, 400);
+    const extras = Math.max(0, carnes - CARNES_INCLUSAS);
+    const preco = tam.preco + extras * CARNE_EXTRA;
+    pratos += preco;
+    linhas.push({ q: 1, nome: "Marmita " + tam.nome + ": " + cs.map((c) => c.nome).join(", ") + (extras ? " (+" + extras + " carne extra)" : ""), preco });
+  }
   const taxa = entrega ? TAXA_ENTREGA : 0;
   const valor = Math.round((pratos + taxa) * 100) / 100;
   if (valor <= 0) return json(req, { erro: "valor" }, 400);

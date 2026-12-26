@@ -8,6 +8,11 @@ window.CONFIG = {
   taxaEntrega: '',                  // sem taxa por enquanto (era 'R$ 2,00')
   acompanha: '',                    // ex.: 'arroz, feijão e salada' (aparece numa faixa; vazio esconde)
   // ordem das categorias no cardápio (as que não estiverem aqui vão no fim)
+  // marmitas: dois tamanhos, 2 carnes inclusas, carne a mais custa carneExtra (igual na função card-pix)
+  marmitas: [{ nome: 'Pequena', preco: 20 }, { nome: 'Grande', preco: 25 }],
+  carnesInclusas: 2,
+  carneExtra: 5,
+  catsCarne: ['Carnes', 'Aves e peixe'],   // feijoada não pode ir com estas
   categorias: ['Feijões', 'Arroz e massas', 'Carnes', 'Aves e peixe', 'Acompanhamentos', 'Saladas'],
   supabaseUrl: 'https://wlthdwjoxmsaifydoggt.supabase.co',
   supabaseKey: 'sb_publishable_2ac0ety1GToPD8NnkU-3Xg_TB7s6QYQ',

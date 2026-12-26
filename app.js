@@ -3,8 +3,12 @@
   var C = window.CONFIG || {};
   var DEMO = /[?&]demo\b/.test(location.search);
   var $ = function (s) { return document.querySelector(s); };
-  var comidas = [], busca = '', aberto = null, detId = null, detQtd = 1;
-  var sacola = lerSacola();
+  var comidas = [], busca = '', aberto = null, detId = null;
+  // marmitas: tamanhos e regra das carnes vêm do config.js
+  var TAM = C.marmitas || [{ nome: 'Pequena', preco: 20 }, { nome: 'Grande', preco: 25 }];
+  var INCLUSAS = C.carnesInclusas != null ? C.carnesInclusas : 2, EXTRA = C.carneExtra != null ? C.carneExtra : 5;
+  var CATS_CARNE = C.catsCarne || ['Carnes', 'Aves e peixe'];
+  var ped = lerPedido();
 
   // ---------- utilidades ----------
   function esc(s) {
@@ -23,8 +27,13 @@
   var PRATO_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="15" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="24" cy="24" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 12v8a3 3 0 0 0 6 0v-8M8 12v26M43 12c-3 0-5 4-5 9h5v17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
   var tToast;
   function toast(msg) { var t = $('#toast'); t.textContent = msg; t.classList.add('ver'); clearTimeout(tToast); tToast = setTimeout(function () { t.classList.remove('ver'); }, 2000); }
-  function lerSacola() { try { return JSON.parse(localStorage.getItem('card_sacola') || '{}') || {}; } catch (e) { return {}; } }
-  function salvarSacola() { try { localStorage.setItem('card_sacola', JSON.stringify(sacola)); } catch (e) {} }
+  function lerPedido() {
+    var d; try { d = JSON.parse(localStorage.getItem('card_marmitas') || 'null'); } catch (e) {}
+    if (!d || !Array.isArray(d.m) || !d.m.length) d = { m: [{ tam: 0, it: [] }], a: 0 };
+    if (!(d.a >= 0 && d.a < d.m.length)) d.a = d.m.length - 1;
+    return d;
+  }
+  function salvarPedido_() { try { localStorage.setItem('card_marmitas', JSON.stringify(ped)); localStorage.removeItem('card_sacola'); } catch (e) {} }
   var reduzir = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- textos ----------
@@ -36,6 +45,7 @@
   var info = [];
   if (C.horario) info.push(C.horario);
   info.push('Entrega e retirada');
+  info.push('Marmita ' + TAM.map(function (t) { return reais(t.preco); }).join(' ou '));
   if (C.taxaEntrega) info.push('Taxa de entrega ' + C.taxaEntrega);
   $('#hero-info').innerHTML = info.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('');
   $('#rodape-nome').textContent = C.nome || '';
@@ -82,10 +92,11 @@
       return '<a href="#' + idCat(c) + '"' + (i === 0 ? ' class="ativa"' : '') + '>' + esc(c) + '</a>';
     }).join('');
     if (!lista.length) { main.innerHTML = '<p class="vazio"><b>Nada com esse nome hoje</b>Tente outra palavra ou veja o cardápio completo.</p>'; return; }
-    main.innerHTML = cats.map(function (cat) {
+    main.innerHTML = montarHtml() + cats.map(function (cat) {
       var itens = lista.filter(function (c) { return c.categoria === cat; });
+      var nota = CATS_CARNE.indexOf(cat) >= 0 ? INCLUSAS + ' carnes já vêm na marmita · cada extra ' + reais(EXTRA) : itens.length + (itens.length > 1 ? ' opções' : ' opção');
       return '<section class="cat" id="' + idCat(cat) + '"><div class="cat-cab"><h2>' + esc(cat) + '</h2><span>' +
-        itens.length + (itens.length > 1 ? ' opções' : ' opção') + '</span></div><ul class="lista">' + itens.map(linha).join('') + '</ul></section>';
+        nota + '</span></div><ul class="lista">' + itens.map(linha).join('') + '</ul></section>';
     }).join('');
     observarAbas();
   }
@@ -94,45 +105,82 @@
     return '<li class="prato" data-id="' + esc(c.id) + '" tabindex="0" role="button" aria-label="Ver ' + esc(c.nome) + '">' +
       (f ? '<img class="prato-foto" src="' + esc(f) + '" alt="" loading="lazy" width="84" height="84">' : '<div class="prato-sem">' + PRATO_SVG + '</div>') +
       '<div class="prato-info"><h3>' + esc(c.nome) + '</h3>' + (c.descricao ? '<p>' + esc(c.descricao) + '</p>' : '') +
-      (c.preco != null ? '<span class="preco">' + reais(c.preco) + '</span>' : '<span class="preco combinar">Preço a combinar</span>') +
+      (ehFeij(c) ? '<span class="preco combinar">Não leva carne junto</span>' : '') +
       '</div><div class="acao">' + botao(c.id) + '</div></li>';
   }
+  function ehCarne(c) { return !!c && CATS_CARNE.indexOf(c.categoria) >= 0; }
+  function ehFeij(c) { return !!c && sem(c.nome).indexOf('feijoada') >= 0; }
+  function atual() { return ped.m[ped.a]; }
+  function contaM(m) {
+    var cs = m.it.map(achar).filter(Boolean), carnes = cs.filter(ehCarne).length, extras = Math.max(0, carnes - INCLUSAS);
+    var t = TAM[m.tam] || TAM[0];
+    return { cs: cs, carnes: carnes, extras: extras, tam: t, preco: t.preco + extras * EXTRA };
+  }
+  function nomeM(m) { var k = contaM(m); return 'Marmita ' + k.tam.nome + ': ' + k.cs.map(function (c) { return c.nome; }).join(', ') + (k.extras ? ' (+' + k.extras + ' carne extra)' : ''); }
+  function bloqueado(c) { return ehCarne(c) && atual().it.some(function (id) { return ehFeij(achar(id)); }); }
   function botao(id) {
-    var q = sacola[id] || 0;
-    if (!q) return '<button class="mais" type="button" data-add="' + esc(id) + '" aria-label="Adicionar">+</button>';
-    return '<div class="mini-passo"><button type="button" data-menos="' + esc(id) + '" aria-label="Tirar um">−</button><span>' + q +
-      '</span><button type="button" data-mais="' + esc(id) + '" aria-label="Pôr mais um">+</button></div>';
+    var c = achar(id);
+    if (atual().it.indexOf(String(id)) >= 0) return '<button class="mais on" type="button" data-tira="' + esc(id) + '" aria-label="Tirar da marmita">✓</button>';
+    if (bloqueado(c)) return '<button class="mais off" type="button" data-add="' + esc(id) + '" aria-label="Não vai com feijoada">+</button>';
+    return '<button class="mais" type="button" data-add="' + esc(id) + '" aria-label="Pôr na marmita">+</button>';
+  }
+  function montarHtml() {
+    var m = atual(), k = contaM(m), n = ped.a + 1;
+    return '<section class="montar" aria-labelledby="montar-tit"><h2 id="montar-tit">' + (ped.m.length > 1 ? 'Montando a marmita ' + n : 'Monte sua marmita') + '</h2>' +
+      '<p>Escolha o tamanho e toque no <b>+</b> dos pratos que vão nela. ' + INCLUSAS + ' carnes já vêm na marmita; cada carne a mais custa ' + reais(EXTRA) + '. Quem pede feijoada não coloca carne.</p>' +
+      '<div class="tams" role="radiogroup" aria-label="Tamanho da marmita">' + TAM.map(function (t, i) {
+        return '<button type="button" role="radio" aria-checked="' + (m.tam === i) + '" data-tam="' + ped.a + ':' + i + '"><b>' + esc(t.nome) + '</b><span>' + reais(t.preco) + '</span></button>';
+      }).join('') + '</div>' +
+      '<p class="montar-resumo" id="montar-resumo">' + resumoM(k) + '</p></section>';
+  }
+  function resumoM(k) {
+    if (!k.cs.length) return 'Nenhum prato ainda.';
+    return k.cs.length + (k.cs.length > 1 ? ' pratos' : ' prato') + (k.carnes ? ' · ' + k.carnes + (k.carnes === 1 ? ' carne' : ' carnes') + (k.extras ? ' (' + k.extras + ' extra)' : '') : '') + ' · <b>' + reais(k.preco) + '</b>';
+  }
+  function repintar() {
+    document.querySelectorAll('.prato').forEach(function (el) { el.querySelector('.acao').innerHTML = botao(el.getAttribute('data-id')); });
+    var r = $('#montar-resumo'); if (r) r.innerHTML = resumoM(contaM(atual()));
+    document.querySelectorAll('.montar [data-tam]').forEach(function (b) { b.setAttribute('aria-checked', String(Number(b.getAttribute('data-tam').split(':')[1]) === atual().tam)); });
   }
 
-  // ---------- sacola ----------
+  // ---------- marmitas ----------
   function mudar(id, d, quieto) {
-    var q = (sacola[id] || 0) + d;
-    if (q <= 0) delete sacola[id]; else sacola[id] = Math.min(q, 99);
-    salvarSacola();
-    document.querySelectorAll('.prato[data-id="' + CSS.escape(String(id)) + '"]').forEach(function (el) {
-      el.querySelector('.acao').innerHTML = botao(id);
-      if (d > 0 && !reduzir) { el.classList.remove('pulsa'); void el.offsetWidth; el.classList.add('pulsa'); }
-    });
+    id = String(id);
+    var m = atual(), c = achar(id), i = m.it.indexOf(id);
+    if (d > 0 && i < 0) {
+      if (bloqueado(c)) { toast('Quem pede feijoada não coloca carne na marmita'); return; }
+      if (ehFeij(c)) {
+        var antes = m.it.length;
+        m.it = m.it.filter(function (x) { return !ehCarne(achar(x)); });
+        if (m.it.length < antes) toast('Feijoada não leva carne: tirei as carnes da marmita');
+        else if (!quieto) toast(c.nome + ' na marmita');
+      } else if (!quieto && c) {
+        var k = contaM({ tam: m.tam, it: m.it.concat([id]) });
+        toast(ehCarne(c) && k.extras ? c.nome + ': carne extra + ' + reais(EXTRA) : c.nome + ' na marmita');
+      }
+      m.it.push(id);
+    } else if (d < 0 && i >= 0) m.it.splice(i, 1);
+    else return;
+    salvarPedido_(); repintar();
+    if (d > 0 && !reduzir) document.querySelectorAll('.prato[data-id="' + CSS.escape(id) + '"]').forEach(function (el) { el.classList.remove('pulsa'); void el.offsetWidth; el.classList.add('pulsa'); });
     atualizarBarra(d > 0);
     if (!$('#folha').hidden) desenharFolha();
-    if (d > 0 && !quieto) { var c = achar(id); if (c) toast(c.nome + ' no pedido'); }
-  }
-  function itensSacola() {
-    return Object.keys(sacola).map(function (id) { var c = achar(id); return c ? { c: c, q: sacola[id] } : null; }).filter(Boolean);
   }
   function totais() {
-    var it = itensSacola(), n = 0, t = 0, semPreco = false;
-    it.forEach(function (x) { n += x.q; if (x.c.preco != null) t += x.q * x.c.preco; else semPreco = true; });
-    return { it: it, n: n, t: t, semPreco: semPreco };
+    var it = ped.m.filter(function (m) { return m.it.length; }), t = 0;
+    it.forEach(function (m) { t += contaM(m).preco; });
+    return { it: it, n: it.length, t: t, semPreco: false };
   }
   function taxaNum() { var m = /([\d.,]+)/.exec(C.taxaEntrega || ''); return m ? Number(m[1].replace(/\./g, '').replace(',', '.')) || 0 : 0; }
   function atualizarBarra(pulo) {
     var s = totais(), b = $('#barra');
     b.hidden = s.n === 0;
     $('#barra-qtd').textContent = s.n;
+    $('#barra-txt').textContent = s.n > 1 ? 'Ver as ' + s.n + ' marmitas' : 'Ver minha marmita';
     $('#barra-total').textContent = s.t ? reais(s.t) : '';
     if (pulo && !reduzir) { b.classList.remove('pulo'); void b.offsetWidth; b.classList.add('pulo'); }
   }
+  function esvaziar() { ped = { m: [{ tam: 0, it: [] }], a: 0 }; salvarPedido_(); atualizarBarra(false); desenhar(); }
 
   // ---------- folhas (detalhe, pedido, enviado) ----------
   var ultimoFoco = null;
@@ -154,40 +202,44 @@
   }
   function abrirDetalhe(id) {
     var c = achar(id); if (!c) return;
-    detId = id; detQtd = 1;
+    detId = id;
     var f = urlSegura(foto(c.foto_url, 800));
     $('#det-foto').innerHTML = f ? '<img src="' + esc(f) + '" alt="' + esc(c.nome) + '">' : PRATO_SVG;
     $('#det-cat').textContent = c.categoria;
     $('#det-nome').textContent = c.nome;
     $('#det-desc').textContent = c.descricao || '';
     $('#det-desc').hidden = !c.descricao;
-    $('#det-preco').textContent = c.preco != null ? reais(c.preco) : 'Preço a combinar no WhatsApp';
+    $('#det-preco').textContent = ehCarne(c) ? INCLUSAS + ' carnes já vêm na marmita · cada extra ' + reais(EXTRA) : (ehFeij(c) ? 'Feijoada não leva carne junto na marmita' : '');
+    $('#det-preco').hidden = !$('#det-preco').textContent;
     pintarDet();
     abrir('detalhe');
   }
   function pintarDet() {
-    var c = achar(detId); $('#det-qtd').textContent = detQtd;
-    $('#det-add').innerHTML = 'Adicionar' + (c && c.preco != null ? ' · <b>' + reais(c.preco * detQtd) + '</b>' : '');
+    var dentro = atual().it.indexOf(String(detId)) >= 0;
+    $('#det-add').textContent = dentro ? 'Tirar da marmita' : 'Pôr na marmita';
+    $('#det-add').classList.toggle('btn-linha', dentro);
   }
-  $('#det-menos').addEventListener('click', function () { detQtd = Math.max(1, detQtd - 1); pintarDet(); });
-  $('#det-mais').addEventListener('click', function () { detQtd = Math.min(99, detQtd + 1); pintarDet(); });
   $('#det-add').addEventListener('click', function () {
-    var c = achar(detId); mudar(detId, detQtd, true); fechar();
-    if (c) toast(detQtd + 'x ' + c.nome + ' no pedido');
+    var dentro = atual().it.indexOf(String(detId)) >= 0;
+    mudar(detId, dentro ? -1 : 1); fechar();
   });
 
   function desenharFolha() {
     var s = totais();
     if (!s.n) { fechar(); return; }
-    $('#itens').innerHTML = s.it.map(function (x) {
-      var f = urlSegura(foto(x.c.foto_url, 120));
-      return '<li>' + (f ? '<img src="' + esc(f) + '" alt="">' : '<span class="mini-sem"></span>') +
-        '<span class="nm">' + esc(x.c.nome) + '<small>' + (x.c.preco != null ? reais(x.c.preco) + ' cada' : 'preço a combinar') + '</small></span>' +
-        '<div class="passo"><button type="button" data-menos="' + esc(x.c.id) + '" aria-label="Tirar um">−</button><output>' + x.q +
-        '</output><button type="button" data-mais="' + esc(x.c.id) + '" aria-label="Pôr mais um">+</button></div></li>';
-    }).join('');
+    $('#itens').innerHTML = ped.m.map(function (m, i) {
+      if (!m.it.length) return '';
+      var k = contaM(m);
+      return '<li class="marm' + (i === ped.a ? ' atual' : '') + '"><div class="marm-cab"><b>Marmita ' + (i + 1) + '</b><span>' + reais(k.preco) + '</span></div>' +
+        '<div class="tams mini" role="radiogroup" aria-label="Tamanho da marmita ' + (i + 1) + '">' + TAM.map(function (t, j) {
+          return '<button type="button" role="radio" aria-checked="' + (m.tam === j) + '" data-tam="' + i + ':' + j + '">' + esc(t.nome) + ' ' + reais(t.preco) + '</button>';
+        }).join('') + '</div>' +
+        '<p class="marm-itens">' + k.cs.map(function (c) { return esc(c.nome); }).join(', ') + '</p>' +
+        (k.extras ? '<p class="marm-extra">' + k.extras + (k.extras > 1 ? ' carnes extras' : ' carne extra') + ' · + ' + reais(k.extras * EXTRA) + '</p>' : '') +
+        '<div class="marm-acoes"><button type="button" class="btn-linha" data-edita="' + i + '">Mudar pratos</button><button type="button" class="btn-linha" data-remove="' + i + '">Tirar marmita</button></div></li>';
+    }).join('') + '<li class="marm-nova"><button type="button" class="btn-ouro" data-nova>+ Montar outra marmita</button></li>';
     var entrega = form.receber.value === 'Entrega', taxa = entrega ? taxaNum() : 0;
-    var h = '<dt>Pratos</dt><dd>' + reais(s.t) + (s.semPreco ? ' + a combinar' : '') + '</dd>';
+    var h = '<dt>' + (s.n > 1 ? s.n + ' marmitas' : 'Marmita') + '</dt><dd>' + reais(s.t) + '</dd>';
     if (entrega && C.taxaEntrega) h += '<dt>Taxa de entrega</dt><dd>' + esc(C.taxaEntrega) + '</dd>';
     h += '<dt class="tot">Total</dt><dd class="tot">' + reais(s.t + taxa) + (s.semPreco ? ' +' : '') + '</dd>';
     $('#conta').innerHTML = h;
@@ -196,11 +248,35 @@
 
   // ---------- eventos ----------
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-add],[data-mais],[data-menos]');
+    var t = e.target.closest('[data-add],[data-tira]');
     if (t) {
       e.stopPropagation();
-      var id = t.getAttribute('data-add') || t.getAttribute('data-mais');
-      if (id) mudar(id, 1); else mudar(t.getAttribute('data-menos'), -1);
+      if (t.hasAttribute('data-add')) mudar(t.getAttribute('data-add'), 1); else mudar(t.getAttribute('data-tira'), -1);
+      return;
+    }
+    t = e.target.closest('[data-tam]');
+    if (t) {
+      var v = t.getAttribute('data-tam').split(':'); ped.m[+v[0]].tam = +v[1];
+      salvarPedido_(); repintar(); atualizarBarra(false); if (!$('#folha').hidden) desenharFolha();
+      return;
+    }
+    t = e.target.closest('[data-edita],[data-remove],[data-nova]');
+    if (t) {
+      if (t.hasAttribute('data-remove')) {
+        var r = +t.getAttribute('data-remove'); ped.m.splice(r, 1);
+        if (!ped.m.length) ped.m.push({ tam: 0, it: [] });
+        if (ped.a >= r && ped.a > 0) ped.a--;
+        ped.a = Math.min(ped.a, ped.m.length - 1);
+        salvarPedido_(); desenhar(); atualizarBarra(false); desenharFolha(); return;
+      }
+      if (t.hasAttribute('data-nova')) {
+        var vazia = ped.m.findIndex(function (m) { return !m.it.length; });
+        if (vazia < 0) { ped.m.push({ tam: atual().tam, it: [] }); vazia = ped.m.length - 1; }
+        ped.a = vazia;
+      } else ped.a = +t.getAttribute('data-edita');
+      salvarPedido_(); fechar(); desenhar();
+      window.scrollTo({ top: $('#cardapio').getBoundingClientRect().top + window.pageYOffset - 70, behavior: reduzir ? 'auto' : 'smooth' });
+      toast('Escolha os pratos da marmita ' + (ped.a + 1));
       return;
     }
     if (e.target.closest('[data-fechar]')) { fechar(); return; }
@@ -262,13 +338,13 @@
   // ---------- Pix pelo Mercado Pago ----------
   var FUNC_PIX = C.supabaseUrl + '/functions/v1/card-pix';
   var PIX = null, tPix = null, pixCorrendo = false;
-  function pixOnline(s) { return !!C.pixOnline && form.pag.value === 'Pix' && !s.semPreco && s.t > 0; }
+  function pixOnline(s) { return !!C.pixOnline && form.pag.value === 'Pix' && s.t > 0; }
   function atualizarPag() {
     var s = totais(), d = $('#pag-dica'), on = pixOnline(s);
     if (form.pag.value === 'Pix' && C.pixOnline) {
       d.hidden = false;
       d.textContent = on ? 'Você paga o Pix aqui no site e o pedido vai pago pro WhatsApp.'
-        : 'Como tem prato com preço a combinar, o Pix é combinado no WhatsApp.';
+        : 'O Pix é combinado no WhatsApp.';
     } else d.hidden = true;
     $('#btn-enviar-txt').textContent = on ? 'Pagar com Pix · ' + reais(s.t + (form.receber.value === 'Entrega' ? taxaNum() : 0)) : 'Enviar pedido no WhatsApp';
   }
@@ -280,7 +356,7 @@
     }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw d; return d; }); });
   }
   var ERROS_PIX = {
-    sem_preco: 'Tem prato sem preço no pedido. Escolha outra forma de pagamento ou combine no WhatsApp.',
+    feijoada_carne: 'Marmita com feijoada não leva carne. Tire a carne dessa marmita.',
     indisponivel: 'Algum prato acabou de sair do cardápio. Atualize a página e confira o pedido.',
     muitos: 'Muita gente pagando agora. Tente de novo em um minuto.'
   };
@@ -335,7 +411,7 @@
     if (PIX.demo) salvarPedido(PIX.demo);
     var link = 'https://wa.me/' + zap + '?text=' + encodeURIComponent(L.join('\n'));
     PIX = null; pixGuardar();
-    sacola = {}; salvarSacola(); atualizarBarra(false); desenhar();
+    esvaziar();
     $('#pix-zap').href = link;
     $('#pix-pago-txt').textContent = 'Recebemos seu Pix' + (numero ? ' do pedido #' + numero : '') + '. Agora envie o pedido no WhatsApp para a gente começar a preparar.';
     $('#pix-pagar').hidden = true; $('#pix-pago').hidden = false;
@@ -375,6 +451,8 @@
     } catch (e) {}
   }
 
+  function itensPedido(s) { return s.it.map(function (m) { return { q: 1, nome: nomeM(m), preco: contaM(m).preco }; }); }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var s = totais(), erro = $('#erro');
@@ -384,8 +462,14 @@
     if (entrega && !end) { erro.textContent = 'Escreva o endereço de entrega.'; form.endereco.focus(); return; }
     erro.textContent = '';
     var L = ['Olá! Quero fazer um pedido:', ''];
-    s.it.forEach(function (x) { L.push(x.q + 'x ' + x.c.nome + (x.c.preco != null ? ' — ' + reais(x.q * x.c.preco) : '')); });
-    L.push('', '*Total: ' + reais(s.t) + (s.semPreco ? ' + itens a combinar' : '') + '*');
+    s.it.forEach(function (m, i) {
+      var k = contaM(m);
+      L.push('*Marmita ' + (i + 1) + ' (' + k.tam.nome + ')* — ' + reais(k.preco));
+      L.push(k.cs.map(function (c) { return c.nome; }).join(', '));
+      if (k.extras) L.push('+' + k.extras + ' carne extra');
+      L.push('');
+    });
+    L.push('*Total: ' + reais(s.t) + '*');
     if (entrega && C.taxaEntrega) L.push('(taxa de entrega: ' + C.taxaEntrega + ')');
     L.push('', 'Nome: ' + nome);
     L.push(entrega ? 'Entregar em: ' + end : 'Vou buscar no local');
@@ -396,9 +480,9 @@
       criarPix({
         valor: s.t + (entrega ? taxaNum() : 0),
         envio: { cliente: nome, tipo: entrega ? 'Entrega' : 'Retirada', endereco: entrega ? end : '', obs: form.obs.value.trim(),
-          itens: s.it.map(function (x) { return { id: x.c.id, q: x.q }; }) },
+          marmitas: s.it.map(function (m) { return { tam: m.tam, itens: m.it }; }) },
         demo: { cliente: nome, tipo: entrega ? 'Entrega' : 'Retirada', endereco: entrega ? end : '', pagamento: 'Pix pago no site', obs: form.obs.value.trim(),
-          taxa: entrega ? (C.taxaEntrega || '') : '', total: s.t, parcial: false, itens: s.it.map(function (x) { return { q: x.q, nome: x.c.nome, preco: x.c.preco }; }) }
+          taxa: entrega ? (C.taxaEntrega || '') : '', total: s.t, parcial: false, itens: itensPedido(s) }
       }, L);
       return;
     }
@@ -411,13 +495,13 @@
       cliente: nome, tipo: entrega ? 'Entrega' : 'Retirada', endereco: entrega ? end : '',
       pagamento: pag, obs: form.obs.value.trim(), taxa: entrega ? (C.taxaEntrega || '') : '',
       total: s.t, parcial: s.semPreco,
-      itens: s.it.map(function (x) { return { q: x.q, nome: x.c.nome, preco: x.c.preco }; })
+      itens: itensPedido(s)
     });
     var link = 'https://wa.me/' + zap + '?text=' + encodeURIComponent(L.join('\n'));
     $('#ok-zap').href = link;
     var w = window.open(link, '_blank', 'noopener');
     // pedido enviado: esvazia a sacola e mostra a confirmação
-    sacola = {}; salvarSacola(); atualizarBarra(false); desenhar();
+    esvaziar();
     abrir('enviado');
     if (!w) location.href = link;
   });
@@ -433,8 +517,8 @@
   // ---------- início ----------
   carregar().then(function (l) {
     comidas = l || [];
-    Object.keys(sacola).forEach(function (id) { if (!achar(id)) delete sacola[id]; });
-    salvarSacola(); desenhar(); atualizarBarra(false); atualizarPag();
+    ped.m.forEach(function (m) { m.it = m.it.map(String).filter(function (id) { return achar(id); }); });
+    salvarPedido_(); desenhar(); atualizarBarra(false); atualizarPag();
     // Pix que ficou aberto (a página recarregou enquanto a pessoa pagava no banco)
     try { PIX = JSON.parse(localStorage.getItem('card_pix') || 'null'); } catch (e) { PIX = null; }
     if (PIX && Date.now() - PIX.criado < 35 * 60000) { mostrarPix(); vigiarPix(); checarPix(); }

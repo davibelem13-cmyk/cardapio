@@ -206,3 +206,32 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes pixgira{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){.pix-roda{animation-duration:3s}}
 .enviar:disabled{opacity:.6}
+
+/* marmita */
+.montar{margin:4px 0 26px;padding:18px 18px 16px;border-radius:22px;background:var(--barro);color:#f6ede0}
+.montar h2{margin:0 0 4px;font:600 26px/1.15 var(--serif);color:var(--ouro-claro)}
+.montar p{margin:0;font-size:15px;line-height:1.5;color:#e9dccb}
+.montar p b{color:#fff}
+.tams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 12px}
+.tams button{font:inherit;border:1.5px solid rgba(231,194,122,.45);background:transparent;color:#f6ede0;border-radius:16px;padding:12px 10px;display:grid;gap:2px;cursor:pointer}
+.tams button b{font-size:17px}
+.tams button span{font:600 22px var(--serif);color:var(--ouro-claro)}
+.tams button[aria-checked="true"]{background:var(--ouro-claro);border-color:var(--ouro-claro);color:var(--barro)}
+.tams button[aria-checked="true"] span{color:var(--barro)}
+.montar .montar-resumo{font-size:15px;color:#f6ede0}
+.cat-cab span{white-space:normal;text-align:right}
+.mais.on{background:var(--zap);font-size:20px}
+.mais.off{background:#d8cfc4;color:#fff}
+.itens li.marm{display:block;padding:14px 0}
+.marm-cab{display:flex;justify-content:space-between;align-items:baseline;font-size:17px}
+.marm-cab span{font-weight:800;color:var(--brasa)}
+.itens li.marm.atual .marm-cab b::after{content:" · montando";font-weight:500;color:var(--fumaca);font-size:14px}
+.tams.mini{margin:8px 0}
+.tams.mini button{border-color:var(--risco);color:var(--tinta);padding:8px;font-size:14.5px;font-weight:700;display:block}
+.tams.mini button[aria-checked="true"]{background:var(--barro);border-color:var(--barro);color:#fff}
+.marm-itens{margin:4px 0 0;color:var(--tinta);line-height:1.45}
+.marm-extra{margin:4px 0 0;color:var(--brasa);font-weight:700;font-size:14.5px}
+.marm-acoes{display:flex;gap:8px;margin-top:10px}
+.marm-acoes .btn-linha{flex:1;margin:0;padding:9px 8px;font-size:14.5px}
+.itens li.marm-nova{display:block;border-bottom:0;padding:14px 0 4px}
+.marm-nova .btn-ouro{width:100%}

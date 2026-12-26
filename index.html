@@ -16,8 +16,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/estilo.css?v=4">
-<script src="/config.js?v=3"></script>
+<link rel="stylesheet" href="/estilo.css?v=5">
+<script src="/config.js?v=4"></script>
 </head>
 <body>
 
@@ -54,7 +54,7 @@
     <h2 id="casa-tit">Como pedir</h2>
     <p class="casa-sub">Em três passos o almoço chega quentinho.</p>
     <ol class="passos">
-      <li><span class="passo-n" aria-hidden="true">1</span><div><b>Escolha os pratos</b><span>Toque no <b>+</b> ao lado dos pratos de hoje.</span></div></li>
+      <li><span class="passo-n" aria-hidden="true">1</span><div><b>Monte a marmita</b><span>Escolha o tamanho e toque no <b>+</b> dos pratos de hoje.</span></div></li>
       <li><span class="passo-n" aria-hidden="true">2</span><div><b>Confira o pedido</b><span>Diga se é entrega ou retirada e como vai pagar.</span></div></li>
       <li><span class="passo-n" aria-hidden="true">3</span><div><b>Envie pelo WhatsApp</b><span>A gente confirma o pedido por lá.</span></div></li>
     </ol>
@@ -72,7 +72,7 @@
 
 <button class="barra" id="barra" type="button" hidden>
   <span class="barra-qtd" id="barra-qtd">0</span>
-  <span class="barra-txt">Ver meu pedido</span>
+  <span class="barra-txt" id="barra-txt">Ver minha marmita</span>
   <span class="barra-total" id="barra-total"></span>
 </button>
 
@@ -88,12 +88,7 @@
     <p class="det-desc" id="det-desc"></p>
     <p class="det-preco" id="det-preco"></p>
     <div class="det-pe">
-      <div class="passo" aria-label="Quantidade">
-        <button type="button" id="det-menos" aria-label="Tirar um">−</button>
-        <output id="det-qtd">1</output>
-        <button type="button" id="det-mais" aria-label="Pôr mais um">+</button>
-      </div>
-      <button type="button" class="btn-ouro" id="det-add">Adicionar</button>
+      <button type="button" class="btn-ouro" id="det-add">Pôr na marmita</button>
     </div>
   </div>
 </section>
@@ -101,7 +96,7 @@
 <!-- pedido -->
 <section class="folha" id="folha" role="dialog" aria-modal="true" aria-labelledby="folha-tit" hidden>
   <div class="folha-cab">
-    <h2 id="folha-tit">Seu pedido</h2>
+    <h2 id="folha-tit">Suas marmitas</h2>
     <button class="fechar" type="button" data-fechar aria-label="Fechar">✕</button>
   </div>
   <ul class="itens" id="itens"></ul>
@@ -172,6 +167,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="/demo.js"></script>
-<script src="/app.js?v=3"></script>
+<script src="/app.js?v=4"></script>
 </body>
 </html>
