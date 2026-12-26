@@ -8,6 +8,13 @@
   var TAM = C.marmitas || [{ nome: 'Pequena', preco: 20 }, { nome: 'Grande', preco: 25 }];
   var INCLUSAS = C.carnesInclusas != null ? C.carnesInclusas : 2, EXTRA = C.carneExtra != null ? C.carneExtra : 5;
   var CATS_CARNE = C.catsCarne || ['Carnes', 'Aves e peixe'];
+  // o que vem na marmita: 1 de cada grupo (feijão, arroz, macarrão, complemento)
+  var GRUPOS = C.gruposMarmita || [
+    { id: 'feijao', nome: 'feijão', cat: 'Feijões' },
+    { id: 'arroz', nome: 'arroz', cat: 'Arroz e massas', tem: 'arroz' },
+    { id: 'massa', nome: 'macarrão', cat: 'Arroz e massas', semTer: 'arroz' },
+    { id: 'comp', nome: 'complemento', cat: 'Acompanhamentos' }
+  ];
   var ped = lerPedido();
 
   // ---------- utilidades ----------
@@ -111,6 +118,17 @@
   function ehCarne(c) { return !!c && CATS_CARNE.indexOf(c.categoria) >= 0; }
   function ehFeij(c) { return !!c && sem(c.nome).indexOf('feijoada') >= 0; }
   function atual() { return ped.m[ped.a]; }
+  function grupo(c) {
+    if (!c) return null;
+    for (var i = 0; i < GRUPOS.length; i++) {
+      var g = GRUPOS[i], n = sem(c.nome);
+      if (c.categoria !== g.cat) continue;
+      if (g.tem && n.indexOf(g.tem) < 0) continue;
+      if (g.semTer && n.indexOf(g.semTer) >= 0) continue;
+      return g;
+    }
+    return null;
+  }
   function contaM(m) {
     var cs = m.it.map(achar).filter(Boolean), carnes = cs.filter(ehCarne).length, extras = Math.max(0, carnes - INCLUSAS);
     var t = TAM[m.tam] || TAM[0];
@@ -127,7 +145,7 @@
   function montarHtml() {
     var m = atual(), k = contaM(m), n = ped.a + 1;
     return '<section class="montar" aria-labelledby="montar-tit"><h2 id="montar-tit">' + (ped.m.length > 1 ? 'Montando a marmita ' + n : 'Monte sua marmita') + '</h2>' +
-      '<p>Escolha o tamanho e toque no <b>+</b> dos pratos que vão nela. ' + INCLUSAS + ' carnes já vêm na marmita; cada carne a mais custa ' + reais(EXTRA) + '. Quem pede feijoada não coloca carne.</p>' +
+      '<p>Escolha o tamanho e toque no <b>+</b> dos pratos. Vem 1 feijão, arroz, macarrão, 1 complemento e ' + INCLUSAS + ' carnes; cada carne a mais custa ' + reais(EXTRA) + '. Quem pede feijoada não coloca carne.</p>' +
       '<div class="tams" role="radiogroup" aria-label="Tamanho da marmita">' + TAM.map(function (t, i) {
         return '<button type="button" role="radio" aria-checked="' + (m.tam === i) + '" data-tam="' + ped.a + ':' + i + '"><b>' + esc(t.nome) + '</b><span>' + reais(t.preco) + '</span></button>';
       }).join('') + '</div>' +
@@ -157,6 +175,11 @@
       } else if (!quieto && c) {
         var k = contaM({ tam: m.tam, it: m.it.concat([id]) });
         toast(ehCarne(c) && k.extras ? c.nome + ': carne extra + ' + reais(EXTRA) : c.nome + ' na marmita');
+      }
+      var g = grupo(c);
+      if (g) {
+        var velho = m.it.filter(function (x) { var o = grupo(achar(x)); return o && o.id === g.id; })[0];
+        if (velho) { m.it.splice(m.it.indexOf(velho), 1); toast('Troquei ' + achar(velho).nome + ' por ' + c.nome + ' (1 ' + g.nome + ' por marmita)'); }
       }
       m.it.push(id);
     } else if (d < 0 && i >= 0) m.it.splice(i, 1);
@@ -357,6 +380,7 @@
   }
   var ERROS_PIX = {
     feijoada_carne: 'Marmita com feijoada não leva carne. Tire a carne dessa marmita.',
+    limite: 'Cada marmita leva 1 feijão, 1 arroz, 1 macarrão e 1 complemento. Confira as marmitas.',
     indisponivel: 'Algum prato acabou de sair do cardápio. Atualize a página e confira o pedido.',
     muitos: 'Muita gente pagando agora. Tente de novo em um minuto.'
   };

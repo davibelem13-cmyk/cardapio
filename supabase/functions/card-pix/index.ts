@@ -68,6 +68,14 @@ const CATS_CARNE = ["Carnes", "Aves e peixe"];
 const semAcento = (t: string) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const ehFeijoada = (c: any) => semAcento(c.nome).includes("feijoada");
 const ehCarne = (c: any) => CATS_CARNE.includes(c.categoria);
+// 1 de cada por marmita: feijão, arroz, macarrão, complemento
+function grupo(c: any): string | null {
+  const n = semAcento(c.nome);
+  if (c.categoria === "Feijões") return "feijao";
+  if (c.categoria === "Arroz e massas") return n.includes("arroz") ? "arroz" : "massa";
+  if (c.categoria === "Acompanhamentos") return "comp";
+  return null;
+}
 
 async function criar(req: Request, p: any) {
   const marmitas = Array.isArray(p?.marmitas) ? p.marmitas : [];
@@ -95,6 +103,8 @@ async function criar(req: Request, p: any) {
     const cs = [...new Set<string>(m.itens.map(String))].map((id) => porId[id]);
     const carnes = cs.filter(ehCarne).length;
     if (cs.some(ehFeijoada) && carnes) return json(req, { erro: "feijoada_carne" }, 400);
+    const gs = cs.map(grupo).filter(Boolean);
+    if (new Set(gs).size !== gs.length) return json(req, { erro: "limite" }, 400);
     const extras = Math.max(0, carnes - CARNES_INCLUSAS);
     const preco = tam.preco + extras * CARNE_EXTRA;
     pratos += preco;
