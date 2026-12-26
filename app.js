@@ -112,7 +112,7 @@
     return '<li class="prato" data-id="' + esc(c.id) + '" tabindex="0" role="button" aria-label="Ver ' + esc(c.nome) + '">' +
       (f ? '<img class="prato-foto" src="' + esc(f) + '" alt="" loading="lazy" width="84" height="84">' : '<div class="prato-sem">' + PRATO_SVG + '</div>') +
       '<div class="prato-info"><h3>' + esc(c.nome) + '</h3>' + (c.descricao ? '<p>' + esc(c.descricao) + '</p>' : '') +
-      (ehFeij(c) ? '<span class="preco combinar">Só na marmita de ' + reais(TAM[TAM.length - 1].preco) + ' · não leva carne junto</span>' : ehLasanha(c) ? '<span class="preco combinar">Só na marmita de ' + reais(TAM[TAM.length - 1].preco) + ' · vai só com arroz e salada</span>' : '') +
+      (ehFeij(c) ? '<span class="preco combinar">Só na marmita de ' + reais(TAM[TAM.length - 1].preco) + ' · não leva carne junto</span>' : ehLasanha(c) ? '<span class="preco combinar">Só na marmita de ' + reais(TAM[TAM.length - 1].preco) + ' · acompanha arroz e vinagrete</span>' : '') +
       '</div><div class="acao">' + botao(c.id) + '</div></li>';
   }
   function ehCarne(c) { return !!c && CATS_CARNE.indexOf(c.categoria) >= 0; }
@@ -135,9 +135,9 @@
     return { cs: cs, carnes: carnes, extras: extras, tam: t, preco: t.preco + extras * EXTRA };
   }
   function nomeM(m) { var k = contaM(m); return 'Marmita ' + k.tam.nome + ': ' + k.cs.map(function (c) { return c.nome; }).join(', ') + (k.extras ? ' (+' + k.extras + ' carne extra)' : ''); }
-  // lasanha só vai com arroz e salada
+  // lasanha só vai com arroz e vinagrete
   function ehLasanha(c) { return !!c && sem(c.nome).indexOf('lasanha') >= 0; }
-  function vaiComLasanha(c) { var g = grupo(c); return ehLasanha(c) || (g && g.id === 'arroz') || (c && c.categoria === 'Saladas'); }
+  function vaiComLasanha(c) { var g = grupo(c); return ehLasanha(c) || (g && g.id === 'arroz') || (c && sem(c.nome).indexOf('vinagrete') >= 0); }
   // feijoada e lasanha só na marmita mais cara (R$ 25)
   var TAM_ESPECIAL = TAM.length - 1;
   function ehEspecial(c) { return ehFeij(c) || ehLasanha(c); }
@@ -162,7 +162,7 @@
     var m = atual(), k = contaM(m), n = ped.a + 1;
     return '<section class="montar" aria-labelledby="montar-tit"><h2 id="montar-tit">' + (ped.m.length > 1 ? 'Montando a marmita ' + n : 'Monte sua marmita') + '</h2>' +
       '<p>Escolha o tamanho e toque no <b>+</b> dos pratos. Vem 1 feijão, arroz, macarrão e 1 complemento.</p>' +
-      '<div class="regra-carne"><b>' + INCLUSAS + ' carnes já estão no preço.</b><span>A partir da ' + (INCLUSAS + 1) + 'ª, cada carne a mais custa <b>+ ' + reais(EXTRA) + '</b>.</span><span>Quem pede feijoada não coloca carne.</span><span>A lasanha vai só com arroz e salada.</span><span>Feijoada e lasanha só na marmita de <b>' + reais(TAM[TAM.length - 1].preco) + '</b>.</span></div>' +
+      '<div class="regra-carne"><b>' + INCLUSAS + ' carnes já estão no preço.</b><span>A partir da ' + (INCLUSAS + 1) + 'ª, cada carne a mais custa <b>+ ' + reais(EXTRA) + '</b>.</span><span>Quem pede feijoada não coloca carne.</span><span>A lasanha vai só com arroz e vinagrete.</span><span>Feijoada e lasanha só na marmita de <b>' + reais(TAM[TAM.length - 1].preco) + '</b>.</span></div>' +
       '<div class="tams" role="radiogroup" aria-label="Tamanho da marmita">' + TAM.map(function (t, i) {
         return '<button type="button" role="radio" aria-checked="' + (m.tam === i) + '" data-tam="' + ped.a + ':' + i + '"><b>' + esc(t.nome) + '</b><span>' + reais(t.preco) + '</span></button>';
       }).join('') + '</div>' +
@@ -197,11 +197,11 @@
     var m = atual(), c = achar(id), i = m.it.indexOf(id);
     if (d > 0 && i < 0) {
       var bl = bloqueado(c);
-      if (bl) { toast(bl === 'lasanha' ? 'A lasanha vai só com arroz e salada' : 'Quem pede feijoada não coloca carne na marmita'); return; }
+      if (bl) { toast(bl === 'lasanha' ? 'A lasanha vai só com arroz e vinagrete' : 'Quem pede feijoada não coloca carne na marmita'); return; }
       if (ehLasanha(c)) {
         var antes2 = m.it.length;
         m.it = m.it.filter(function (x) { return vaiComLasanha(achar(x)); });
-        if (m.it.length < antes2) toast('A lasanha vai só com arroz e salada: tirei o resto');
+        if (m.it.length < antes2) toast('A lasanha vai só com arroz e vinagrete: tirei o resto');
         else if (!quieto) toast(c.nome + ' na marmita');
       } else if (ehFeij(c)) {
         var antes = m.it.length;
@@ -269,7 +269,7 @@
     $('#det-nome').textContent = c.nome;
     $('#det-desc').textContent = c.descricao || '';
     $('#det-desc').hidden = !c.descricao;
-    $('#det-preco').textContent = ehCarne(c) ? INCLUSAS + ' carnes inclusas · cada carne a mais + ' + reais(EXTRA) : (ehFeij(c) ? 'Só na marmita de ' + reais(TAM[TAM_ESPECIAL].preco) + '. Feijoada não leva carne junto.' : ehLasanha(c) ? 'Só na marmita de ' + reais(TAM[TAM_ESPECIAL].preco) + '. A lasanha vai só com arroz e salada.' : '');
+    $('#det-preco').textContent = ehCarne(c) ? INCLUSAS + ' carnes inclusas · cada carne a mais + ' + reais(EXTRA) : (ehFeij(c) ? 'Só na marmita de ' + reais(TAM[TAM_ESPECIAL].preco) + '. Feijoada não leva carne junto.' : ehLasanha(c) ? 'Só na marmita de ' + reais(TAM[TAM_ESPECIAL].preco) + '. A lasanha vai só com arroz e vinagrete.' : '');
     $('#det-preco').hidden = !$('#det-preco').textContent;
     pintarDet();
     abrir('detalhe');
@@ -421,7 +421,7 @@
   var ERROS_PIX = {
     feijoada_carne: 'Marmita com feijoada não leva carne. Tire a carne dessa marmita.',
     so_grande: 'Feijoada e lasanha só vão na marmita de ' + reais(TAM[TAM.length - 1].preco) + '. Confira as marmitas.',
-    lasanha: 'A lasanha vai só com arroz e salada. Confira as marmitas.',
+    lasanha: 'A lasanha vai só com arroz e vinagrete. Confira as marmitas.',
     limite: 'Cada marmita leva 1 feijão, 1 arroz, 1 macarrão e 1 complemento. Confira as marmitas.',
     indisponivel: 'Algum prato acabou de sair do cardápio. Atualize a página e confira o pedido.',
     muitos: 'Muita gente pagando agora. Tente de novo em um minuto.'
