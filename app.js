@@ -101,8 +101,8 @@
     if (!lista.length) { main.innerHTML = '<p class="vazio"><b>Nada com esse nome hoje</b>Tente outra palavra ou veja o cardápio completo.</p>'; return; }
     main.innerHTML = montarHtml() + cats.map(function (cat) {
       var itens = lista.filter(function (c) { return c.categoria === cat; });
-      var nota = CATS_CARNE.indexOf(cat) >= 0 ? INCLUSAS + ' carnes já vêm na marmita · cada extra ' + reais(EXTRA) : itens.length + (itens.length > 1 ? ' opções' : ' opção');
-      return '<section class="cat" id="' + idCat(cat) + '"><div class="cat-cab"><h2>' + esc(cat) + '</h2><span>' +
+      var nota = CATS_CARNE.indexOf(cat) >= 0 ? INCLUSAS + ' carnes inclusas · cada carne a mais + ' + reais(EXTRA) : itens.length + (itens.length > 1 ? ' opções' : ' opção');
+      return '<section class="cat" id="' + idCat(cat) + '"><div class="cat-cab"><h2>' + esc(cat) + '</h2><span' + (CATS_CARNE.indexOf(cat) >= 0 ? ' class="nota-carne"' : '') + '>' +
         nota + '</span></div><ul class="lista">' + itens.map(linha).join('') + '</ul></section>';
     }).join('');
     observarAbas();
@@ -138,14 +138,20 @@
   function bloqueado(c) { return ehCarne(c) && atual().it.some(function (id) { return ehFeij(achar(id)); }); }
   function botao(id) {
     var c = achar(id);
-    if (atual().it.indexOf(String(id)) >= 0) return '<button class="mais on" type="button" data-tira="' + esc(id) + '" aria-label="Tirar da marmita">✓</button>';
+    if (atual().it.indexOf(String(id)) >= 0) {
+      var carnesEsc = atual().it.filter(function (x) { return ehCarne(achar(x)); });
+      var ext = ehCarne(c) && carnesEsc.indexOf(String(id)) >= INCLUSAS;
+      return (ext ? '<span class="extra-tag">extra + ' + reais(EXTRA) + '</span>' : '') + '<button class="mais on" type="button" data-tira="' + esc(id) + '" aria-label="Tirar da marmita">✓</button>';
+    }
+    if (ehCarne(c) && !bloqueado(c) && contaM(atual()).carnes >= INCLUSAS) return '<span class="extra-tag">+ ' + reais(EXTRA) + '</span><button class="mais" type="button" data-add="' + esc(id) + '" aria-label="Pôr na marmita (carne extra + ' + reais(EXTRA) + ')">+</button>';
     if (bloqueado(c)) return '<button class="mais off" type="button" data-add="' + esc(id) + '" aria-label="Não vai com feijoada">+</button>';
     return '<button class="mais" type="button" data-add="' + esc(id) + '" aria-label="Pôr na marmita">+</button>';
   }
   function montarHtml() {
     var m = atual(), k = contaM(m), n = ped.a + 1;
     return '<section class="montar" aria-labelledby="montar-tit"><h2 id="montar-tit">' + (ped.m.length > 1 ? 'Montando a marmita ' + n : 'Monte sua marmita') + '</h2>' +
-      '<p>Escolha o tamanho e toque no <b>+</b> dos pratos. Vem 1 feijão, arroz, macarrão, 1 complemento e ' + INCLUSAS + ' carnes; cada carne a mais custa ' + reais(EXTRA) + '. Quem pede feijoada não coloca carne.</p>' +
+      '<p>Escolha o tamanho e toque no <b>+</b> dos pratos. Vem 1 feijão, arroz, macarrão e 1 complemento.</p>' +
+      '<div class="regra-carne"><b>' + INCLUSAS + ' carnes já estão no preço.</b><span>A partir da ' + (INCLUSAS + 1) + 'ª, cada carne a mais custa <b>+ ' + reais(EXTRA) + '</b>.</span><span>Quem pede feijoada não coloca carne.</span></div>' +
       '<div class="tams" role="radiogroup" aria-label="Tamanho da marmita">' + TAM.map(function (t, i) {
         return '<button type="button" role="radio" aria-checked="' + (m.tam === i) + '" data-tam="' + ped.a + ':' + i + '"><b>' + esc(t.nome) + '</b><span>' + reais(t.preco) + '</span></button>';
       }).join('') + '</div>' +
@@ -153,7 +159,8 @@
   }
   function resumoM(k) {
     if (!k.cs.length) return 'Nenhum prato ainda.';
-    return k.cs.length + (k.cs.length > 1 ? ' pratos' : ' prato') + (k.carnes ? ' · ' + k.carnes + (k.carnes === 1 ? ' carne' : ' carnes') + (k.extras ? ' (' + k.extras + ' extra)' : '') : '') + ' · <b>' + reais(k.preco) + '</b>';
+    var carne = k.carnes ? ' · Carnes: ' + Math.min(k.carnes, INCLUSAS) + ' de ' + INCLUSAS + ' inclusas' + (k.extras ? ' + ' + k.extras + ' extra (' + reais(k.extras * EXTRA) + ')' : '') : '';
+    return k.cs.length + (k.cs.length > 1 ? ' pratos' : ' prato') + carne + ' · <b>' + reais(k.preco) + '</b>';
   }
   function repintar() {
     document.querySelectorAll('.prato').forEach(function (el) { el.querySelector('.acao').innerHTML = botao(el.getAttribute('data-id')); });

@@ -235,3 +235,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .marm-acoes .btn-linha{flex:1;margin:0;padding:9px 8px;font-size:14.5px}
 .itens li.marm-nova{display:block;border-bottom:0;padding:14px 0 4px}
 .marm-nova .btn-ouro{width:100%}
+.regra-carne{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:rgba(231,194,122,.14);border:1px solid rgba(231,194,122,.5);display:grid;gap:2px;font-size:15px;line-height:1.4;color:#f6ede0}
+.regra-carne>b{color:var(--ouro-claro);font-size:16.5px}
+.regra-carne span b{color:var(--ouro-claro);white-space:nowrap}
+.acao{display:flex;align-items:center;gap:6px}
+.extra-tag{font-size:13px;font-weight:800;color:var(--brasa);background:#fbe9e4;border-radius:99px;padding:3px 8px;white-space:nowrap}
+.cat-cab span.nota-carne{color:var(--brasa);font-weight:700}
