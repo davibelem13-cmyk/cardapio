@@ -41,7 +41,7 @@
     return d;
   }
   function salvarPedido_() { try { localStorage.setItem('card_marmitas', JSON.stringify(ped)); localStorage.removeItem('card_sacola'); } catch (e) {} }
-  var reduzir = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduzir = false;
 
   // ---------- textos ----------
   document.title = (C.nome || 'Cardápio') + ' · Cardápio do almoço';

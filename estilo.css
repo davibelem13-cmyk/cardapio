@@ -35,7 +35,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hero-info li{border:1px solid rgba(231,194,122,.45);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:600;color:#f3e6d3;
   background:rgba(30,20,16,.35);backdrop-filter:blur(4px)}
 @keyframes surgir{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.hero-logo,.hero-nome,.hero-sub{animation:none}}
 
 /* ---------- trilho de categorias (fixo) ---------- */
 .trilho{position:sticky;top:0;z-index:20;background:rgba(255,253,250,.94);backdrop-filter:blur(10px);
@@ -127,7 +126,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (min-width:700px){.folha{left:50%;right:auto;bottom:auto;top:50%;width:560px;max-height:88vh;border-radius:24px;transform:translate(-50%,-50%);animation:aparecer .25s ease}}
 @keyframes subir{from{transform:translateY(40px);opacity:.4}}
 @keyframes aparecer{from{opacity:0;transform:translate(-50%,-46%)}}
-@media (prefers-reduced-motion:reduce){.folha{animation:none}}
 .folha-cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .folha h2{margin:0;font:600 28px/1.15 var(--serif)}
 .fechar{border:0;background:var(--linho);width:40px;height:40px;border-radius:50%;font-size:17px;flex:none}
@@ -204,7 +202,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pix-roda{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--risco);border-top-color:var(--zap);animation:pixgira .9s linear infinite}
 .pix-espera.ruim .pix-roda{display:none}
 @keyframes pixgira{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion: reduce){.pix-roda{animation-duration:3s}}
 .enviar:disabled{opacity:.6}
 
 /* marmita */

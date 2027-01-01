@@ -54,7 +54,6 @@ input,textarea{font:inherit}
 .menu .selo-num{position:absolute;top:2px;left:calc(50% + 6px);margin:0}
 .aba{max-width:860px;margin:0 auto;animation:entra .25s ease}
 @keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.aba{animation:none}}
 .resumo{display:flex;gap:10px;margin:16px 0 12px;flex-wrap:wrap}
 .resumo span{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:8px 14px;font-size:15px}
 .resumo b{font-size:20px;margin-right:4px}
